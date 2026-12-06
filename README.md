@@ -1,62 +1,205 @@
-<<<<<<< HEAD
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Website Kelurahan Sukaraja
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website resmi **Kelurahan Sukaraja**, Kecamatan Cicendo, Kota Bandung: portal informasi dan pelayanan publik, lengkap dengan panel admin untuk mengelola berita dan data.
 
-## About Laravel
+> **Status:** dalam pengembangan. Desain dimigrasikan dari prototipe HTML statis (`konsep sukaraja/`) ke Laravel. Lihat [Progres](#progres).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Website publik**
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+* Beranda: hero, statistik, layanan unggulan, berita terbaru, popup pengumuman
+* Informasi: berita, pengumuman, dan kegiatan (filter kategori dan halaman detail)
+* Pelayanan: daftar layanan, persyaratan, pencarian, dan filter kategori
+* Data Kelurahan dan Peta RW
+* Cek Pengajuan: warga memeriksa status dengan nomor pengajuan
+* Kontak: form pesan yang tersimpan di database
+* Tentang
 
-## Learning Laravel
+**Panel admin** (`/admin`)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+* Login dengan peran `admin` dan `editor`
+* Kelola berita (draft/terbit, upload gambar)
+* Kelola layanan, data RW, statistik, dan pengaturan kontak
+* Kelola status pengajuan dan baca pesan masuk
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Teknologi
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Bagian | Teknologi |
+|---|---|
+| Backend | Laravel 13, PHP 8.3+ |
+| Frontend | Blade, CSS, JavaScript (Vite) |
+| Panel admin | Filament 5 |
+| Database | SQLite (pengembangan), MySQL (produksi) |
+| Testing | Pest |
+| Kode rapi | Laravel Pint |
 
-## Agentic Development
+## Prasyarat
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Pastikan sudah terpasang:
+
+* **PHP 8.3 atau lebih baru** (dengan ekstensi `sqlite`, `mbstring`, `openssl`, `fileinfo`)
+* **Composer 2**
+* **Node.js** (versi LTS terbaru) dan npm
+* **Git**
+
+Pengguna Windows: paling mudah memakai [Laragon](https://laragon.org), yang sudah membawa PHP, Composer, dan Node.js.
+
+## Instalasi
 
 ```bash
-composer require laravel/boost --dev
+# 1. Clone repo
+git clone https://github.com/ehann14/Sukaraja.git
+cd Sukaraja
 
-php artisan boost:install
+# 2. Install dependensi, buat .env, generate key, jalankan migrasi
+composer setup
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Setelah itu jalankan dua perintah ini di **dua terminal terpisah**:
 
-## Contributing
+```bash
+# Terminal 1: compile CSS/JS
+npm run dev
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# Terminal 2: jalankan server
+php artisan serve
+```
 
-## Code of Conduct
+Buka **http://localhost:8000**. Jika halaman muncul, instalasi berhasil.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Mengisi data awal
 
-## Security Vulnerabilities
+Setelah database dan seeder tersedia (Milestone 4):
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan migrate:fresh --seed
+```
 
-## License
+Perintah ini **menghapus seluruh isi database** lalu mengisinya dengan data contoh (berita, layanan, data RW, dan pengaturan). Jangan dijalankan di server produksi.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-=======
-# Sukaraja
->>>>>>> 2628521edd99eb08606a5dc611295cd28b2bd388
+### Akun admin
+
+Akun admin awal dibuat oleh seeder dari nilai di file `.env`:
+
+```env
+ADMIN_EMAIL=admin@contoh.test
+ADMIN_PASSWORD=ganti-dengan-password-kuat
+```
+
+Login di **http://localhost:8000/admin**.
+
+> Jangan pernah meng-commit file `.env`, dan jangan memakai password contoh di server produksi.
+
+## Perintah yang sering dipakai
+
+| Perintah | Fungsi |
+|---|---|
+| `php artisan serve` | Menjalankan server lokal |
+| `npm run dev` | Compile asset sambil mengembangkan |
+| `npm run build` | Compile asset untuk produksi |
+| `php artisan migrate` | Menjalankan migrasi database |
+| `php artisan migrate:fresh --seed` | Reset database dan isi ulang data contoh |
+| `php artisan test` | Menjalankan semua tes |
+| `./vendor/bin/pint` | Merapikan gaya kode PHP |
+| `php artisan storage:link` | Menghubungkan folder upload ke `public` |
+
+## Struktur folder
+
+```text
+app/
+├── Filament/Resources/     Resource panel admin
+├── Http/Controllers/       Controller halaman publik
+├── Http/Requests/          Validasi form
+├── Models/                 Model Eloquent
+└── Services/               Logika bisnis
+database/
+├── migrations/             Struktur tabel
+└── seeders/                Data awal
+resources/
+├── views/                  Template Blade (layouts, components, pages)
+├── css/app.css             Gaya website
+└── js/app.js               JavaScript website
+routes/web.php              Daftar route
+tests/                      Tes Pest
+```
+
+## Aturan kerja tim
+
+### Git
+
+* **Jangan commit langsung ke `main`.**
+* Satu tugas = satu branch. Contoh nama: `fitur/halaman-tentang`, `perbaikan/menu-mobile`.
+* Mulai dari `main` yang terbaru:
+  ```bash
+  git checkout main
+  git pull
+  git checkout -b fitur/nama-tugas
+  ```
+* Commit kecil dan sering, dengan pesan yang jelas (misalnya `tambah halaman Tentang`).
+* Buat Pull Request. Harus ada minimal 1 review sebelum digabung ke `main`.
+* Satu file dikerjakan satu orang pada satu waktu. Terutama `layouts/app.blade.php`, `routes/web.php`, dan `resources/css/app.css`. Kabari di grup sebelum mengubahnya.
+
+### Kode
+
+* **Jangan hardcode data** (berita, layanan, RW, statistik, kontak) di Blade atau JS. Semua data berasal dari database dan diubah lewat panel admin.
+* Kontak (WhatsApp, telepon, alamat, Instagram) dibaca dari tabel `pengaturans`.
+* Gunakan `route()` dan `asset()`, jangan menulis URL secara manual.
+* Semua input form divalidasi di server (FormRequest).
+* Jangan taruh query database di file Blade.
+* Nama file aset (gambar, dll.) memakai huruf kecil semua.
+* Jalankan `./vendor/bin/pint` dan `php artisan test` sebelum membuat Pull Request.
+
+## Progres
+
+- [ ] **0.** Setup dan repo
+- [ ] **1.** Layout dan asset
+- [ ] **2.** Route dan halaman statis
+- [ ] **3.** Beranda
+- [ ] **4.** Database
+- [ ] **5.** Backend dan panel admin
+- [ ] **6.** Informasi / berita (dinamis)
+- [ ] **7.** Pelayanan (dinamis)
+- [ ] **8.** Data kelurahan dan statistik (dinamis)
+- [ ] **9.** Cek pengajuan
+- [ ] **10.** Form kontak
+- [ ] **11.** Polish dan testing
+- [ ] **12.** Deploy
+
+## Deploy (ringkas)
+
+Pengaturan minimal untuk produksi:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+```
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan storage:link
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+Sebelum rilis, ganti password admin awal dan pastikan backup database berjalan.
+
+## Masalah umum
+
+| Masalah | Solusi |
+|---|---|
+| Tampilan tanpa CSS | Pastikan `npm run dev` sedang berjalan, atau jalankan `npm run build` |
+| Error `No application encryption key` | Jalankan `php artisan key:generate` |
+| Error database / tabel tidak ada | Jalankan `php artisan migrate` |
+| Gambar upload tidak tampil | Jalankan `php artisan storage:link` |
+| Perubahan `.env` tidak terbaca | Jalankan `php artisan config:clear` |
+| `composer setup` gagal | Cek versi PHP (`php -v`), harus 8.3 atau lebih baru |
+
+## Tim
+
+Dikembangkan oleh tim 4 orang. Tambahkan nama anggota di sini.
+
+## Lisensi
+
+Tentukan lisensi sesuai kesepakatan dengan pihak kelurahan.
