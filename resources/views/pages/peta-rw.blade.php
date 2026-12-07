@@ -23,6 +23,9 @@
             <p>Klik untuk detail</p>
             <template>
               <h3>RW {{ $item['label'] }}</h3>
+              @if ($item['foto'])
+                <img src="{{ $item['foto'] }}" alt="Foto Ketua RW {{ $item['label'] }}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;margin:4px 0 12px">
+              @endif
               <ul class="facts">
                 <li><span>Ketua RW</span>{{ $item['ketua'] }}</li>
                 <li><span>Jumlah RT</span>{{ $item['jumlah_rt'] }}</li>

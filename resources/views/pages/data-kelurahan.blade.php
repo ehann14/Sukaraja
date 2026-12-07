@@ -2,6 +2,22 @@
 
 @section('title', 'Data Kelurahan')
 
+@push('head')
+<style>
+.peng-rw{margin-bottom:32px}
+.peng-rw>h3{font-size:1.15rem;margin-bottom:14px;color:var(--primary-dark)}
+.peng-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.orang{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.orang.utama{border-color:var(--primary);background:#eff6ff}
+.orang .foto{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#e2e8f0;display:grid;place-items:center;font-weight:700;color:var(--muted);font-size:1.4rem}
+.orang .jabatan{font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--primary)}
+.orang .nama{font-weight:700}
+.orang .nama.kosong,.orang .kontak.kosong{color:var(--muted);font-weight:400;font-size:.9rem}
+.orang .kontak{font-size:.9rem;color:var(--muted)}
+.orang a.kontak:hover{color:var(--primary)}
+</style>
+@endpush
+
 @section('content')
   <section class="page-hero">
     <div class="container">
@@ -54,6 +70,21 @@
           <div class="bar reveal"><div class="row"><b>{{ $item['label'] }}</b><span>0%</span></div><div class="track"><div class="fill" data-value="{{ $item['persen'] }}"></div></div></div>
         @endforeach
       </div>
+
+      <h2 style="margin:48px 0 20px" class="reveal">Pengurus RW &amp; RT</h2>
+      @forelse ($pengurus as $item)
+        <div class="peng-rw reveal">
+          <h3>RW {{ sprintf('%02d', $item->nomor) }}</h3>
+          <div class="peng-grid">
+            @include('pages.partials.kartu-pengurus', ['jabatan' => 'Ketua RW '.sprintf('%02d', $item->nomor), 'orang' => $item, 'inisial' => sprintf('%02d', $item->nomor), 'utama' => true])
+            @foreach ($item->rts as $rt)
+              @include('pages.partials.kartu-pengurus', ['jabatan' => 'Ketua RT '.sprintf('%02d', $rt->nomor), 'orang' => $rt, 'inisial' => sprintf('%02d', $rt->nomor), 'utama' => false])
+            @endforeach
+          </div>
+        </div>
+      @empty
+        <p class="sub">Data pengurus belum tersedia.</p>
+      @endforelse
 
     </div>
   </section>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\LayananController as AdminLayananController;
+use App\Http\Controllers\Admin\PengurusController;
 use App\Http\Controllers\Admin\RwController as AdminRwController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\DataKelurahanController;
@@ -34,5 +35,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::resource('layanan', AdminLayananController::class)->except('show');
         Route::resource('data', AdminRwController::class)->except('show')->parameters(['data' => 'rw']);
+
+        // Data pribadi Ketua RW & RT (nama, kontak, foto)
+        Route::prefix('pengurus')->name('pengurus.')->group(function () {
+            Route::get('/', [PengurusController::class, 'index'])->name('index');
+            Route::get('/rw/{rw}/edit', [PengurusController::class, 'editRw'])->name('rw.edit');
+            Route::put('/rw/{rw}', [PengurusController::class, 'updateRw'])->name('rw.update');
+            Route::get('/rt/create', [PengurusController::class, 'createRt'])->name('rt.create');
+            Route::post('/rt', [PengurusController::class, 'storeRt'])->name('rt.store');
+            Route::get('/rt/{rt}/edit', [PengurusController::class, 'editRt'])->name('rt.edit');
+            Route::put('/rt/{rt}', [PengurusController::class, 'updateRt'])->name('rt.update');
+            Route::delete('/rt/{rt}', [PengurusController::class, 'destroyRt'])->name('rt.destroy');
+        });
     });
 });

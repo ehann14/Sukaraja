@@ -2,23 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Rw;
 use Illuminate\Contracts\View\View;
 
 class PetaRwController extends Controller
 {
-    /**
-     * Data RW SEMENTARA (tampilan saja).
-     * Milestone 8: diganti data dari tabel `rws`.
-     */
+    /** Data RW (ketua, kontak, jumlah RT, penduduk) diambil dari tabel `rws` dan `rts`. */
     public function index(): View
     {
-        $rw = collect(range(1, 8))->map(fn (int $nomor) => [
-            'nomor' => $nomor,
-            'label' => sprintf('%02d', $nomor),
-            'ketua' => '(isi nama)',
-            'jumlah_rt' => '(isi)',
-            'jumlah_penduduk' => '(isi)',
-            'kontak' => '(isi nomor)',
+        $rw = Rw::with('rts')->orderBy('nomor')->get()->map(fn (Rw $item) => [
+            'nomor' => $item->nomor,
+            'label' => sprintf('%02d', $item->nomor),
+            'ketua' => $item->nama_ketua ?: 'Belum diisi',
+            'foto' => $item->foto_url,
+            'jumlah_rt' => $item->rts->count(),
+            'jumlah_penduduk' => number_format($item->total, 0, ',', '.'),
+            'kontak' => $item->kontak ?: 'Belum diisi',
         ]);
 
         return view('pages.peta-rw', ['rw' => $rw]);

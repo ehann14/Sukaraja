@@ -54,6 +54,19 @@ textarea{min-height:130px;resize:vertical}
 .hint{font-size:.8rem;color:#64748b;margin-top:4px}
 .error{font-size:.82rem;color:#dc2626;margin-top:4px}
 .form-act{display:flex;gap:10px;margin-top:8px}
+.foto{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#e2e8f0;flex:none}
+.foto.ph{display:grid;place-items:center;color:#64748b;font-weight:700;font-size:1.1rem}
+.foto.lg{width:120px;height:120px;font-size:2rem}
+.rwbox{background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:20px;overflow:hidden}
+.rwbox>.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
+.rwbox h2{font-size:1.1rem}
+.person{display:flex;align-items:center;gap:14px;min-width:0}
+.person b{display:block}
+.person .muted{display:block}
+.rwbox .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
+.rwbox .row:last-child{border-bottom:0}
+.fotoedit{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:8px;font-weight:400;margin-top:8px}
 @media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
 </style>
 </head>
@@ -64,6 +77,7 @@ textarea{min-height:130px;resize:vertical}
     <nav>
       <a href="{{ route('admin.layanan.index') }}" @class(['on' => request()->routeIs('admin.layanan.*')])>Pelayanan</a>
       <a href="{{ route('admin.data.index') }}" @class(['on' => request()->routeIs('admin.data.*')])>Data</a>
+      <a href="{{ route('admin.pengurus.index') }}" @class(['on' => request()->routeIs('admin.pengurus.*')])>Pengurus RT/RW</a>
     </nav>
     <div class="right">
       <a href="{{ route('beranda') }}" target="_blank" rel="noopener">Lihat Website ↗</a>

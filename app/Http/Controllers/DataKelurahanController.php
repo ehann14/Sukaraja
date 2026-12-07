@@ -34,6 +34,7 @@ class DataKelurahanController extends Controller
             ],
             'rw' => $rw,
             'jumlah' => ['laki_laki' => $laki, 'perempuan' => $perempuan, 'kk' => $kk, 'total' => $total],
+            'pengurus' => Rw::with('rts')->orderBy('nomor')->get(),
             'komposisi' => [
                 ['label' => 'Laki-laki', 'persen' => $persen($laki)],
                 ['label' => 'Perempuan', 'persen' => $persen($perempuan)],
