@@ -8,7 +8,7 @@
     <a href="{{ route('admin.pengurus.index') }}" class="btn sec">← Kembali</a>
   </div>
 
-  <div class="card">
+  <div class="card form-card">
     <form method="POST" action="{{ $item->exists ? route('admin.pengurus.rt.update', $item) : route('admin.pengurus.rt.store') }}" enctype="multipart/form-data">
       @csrf
       @if ($item->exists)

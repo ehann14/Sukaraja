@@ -8,7 +8,7 @@
     <a href="{{ route('admin.data.index') }}" class="btn sec">← Kembali</a>
   </div>
 
-  <div class="card">
+  <div class="card form-card">
     <form method="POST" action="{{ $item->exists ? route('admin.data.update', $item) : route('admin.data.store') }}">
       @csrf
       @if ($item->exists)

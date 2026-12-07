@@ -8,6 +8,15 @@
     <a href="{{ route('admin.data.create') }}" class="btn">+ Tambah RW</a>
   </div>
 
+  <div class="stats">
+    <div class="stat hero"><span>Total penduduk</span><b>{{ number_format($jumlah['laki_laki'] + $jumlah['perempuan'], 0, ',', '.') }}</b></div>
+    <div class="stat"><span>Laki-laki</span><b>{{ number_format($jumlah['laki_laki'], 0, ',', '.') }}</b></div>
+    <div class="stat"><span>Perempuan</span><b>{{ number_format($jumlah['perempuan'], 0, ',', '.') }}</b></div>
+    <div class="stat"><span>Kepala keluarga</span><b>{{ number_format($jumlah['kk'], 0, ',', '.') }}</b></div>
+  </div>
+
+  <input type="search" class="search" data-filter="tbody tr" placeholder="Cari RW" aria-label="Cari RW">
+
   <div class="card tbl">
     <table>
       <thead>
@@ -31,7 +40,7 @@
             <td>
               <div class="act">
                 <a href="{{ route('admin.data.edit', $item) }}" class="btn sm sec">Edit</a>
-                <form method="POST" action="{{ route('admin.data.destroy', $item) }}" onsubmit="return confirm('Hapus data RW {{ sprintf('%02d', $item->nomor) }}?')">
+                <form method="POST" action="{{ route('admin.data.destroy', $item) }}" data-confirm="Hapus data RW {{ sprintf('%02d', $item->nomor) }}?">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="btn sm red">Hapus</button>

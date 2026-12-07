@@ -8,7 +8,7 @@
     <a href="{{ route('admin.perangkat.index') }}" class="btn sec">← Kembali</a>
   </div>
 
-  <div class="card">
+  <div class="card form-card">
     <form method="POST" action="{{ $item->exists ? route('admin.perangkat.update', $item) : route('admin.perangkat.store') }}" enctype="multipart/form-data">
       @csrf
       @if ($item->exists)

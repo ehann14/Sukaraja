@@ -8,6 +8,15 @@
     <a href="{{ route('admin.layanan.create') }}" class="btn">+ Tambah Layanan</a>
   </div>
 
+  <div class="stats">
+    <div class="stat hero"><span>Total layanan</span><b>{{ $layanan->count() }}</b></div>
+    @foreach ($layanan->countBy('kategori') as $nama => $banyak)
+      <div class="stat"><span>{{ $nama }}</span><b>{{ $banyak }}</b></div>
+    @endforeach
+  </div>
+
+  <input type="search" class="search" data-filter="tbody tr" placeholder="Cari layanan" aria-label="Cari layanan">
+
   <div class="card tbl">
     <table>
       <thead>
@@ -32,7 +41,7 @@
             <td>
               <div class="act">
                 <a href="{{ route('admin.layanan.edit', $item) }}" class="btn sm sec">Edit</a>
-                <form method="POST" action="{{ route('admin.layanan.destroy', $item) }}" onsubmit="return confirm({{ \Illuminate\Support\Js::from('Hapus layanan '.$item->nama.'?') }})">
+                <form method="POST" action="{{ route('admin.layanan.destroy', $item) }}" data-confirm="{{ 'Hapus layanan '.$item->nama.'?' }}">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="btn sm red">Hapus</button>

@@ -8,7 +8,7 @@
     <a href="{{ route('admin.pengurus.index') }}" class="btn sec">← Kembali</a>
   </div>
 
-  <div class="card">
+  <div class="card form-card">
     <form method="POST" action="{{ route('admin.pengurus.rw.update', $item) }}" enctype="multipart/form-data">
       @csrf
       @method('PUT')

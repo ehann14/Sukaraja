@@ -22,7 +22,7 @@
     @endif
     <div>
       <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp">
-      <div class="hint">Format JPG, PNG, atau WEBP. Maksimal 2 MB. Foto wajah dengan rasio persegi paling bagus.</div>
+      <div class="hint">Format JPG, PNG, atau WEBP. Maksimal 2 MB. Foto wajah dengan rasio persegi paling bagus. Pratinjau muncul setelah file dipilih.</div>
       @if ($item->foto_url)
         <label class="chk"><input type="checkbox" name="hapus_foto" value="1" @checked(old('hapus_foto'))> Hapus foto saat ini</label>
       @endif

@@ -8,6 +8,8 @@
     <a href="{{ route('admin.perangkat.create') }}" class="btn">+ Tambah Jabatan</a>
   </div>
 
+  <input type="search" class="search" data-filter=".rwbox .row" placeholder="Cari jabatan atau nama" aria-label="Cari jabatan atau nama">
+
   <div class="rwbox">
     @forelse ($perangkat as $item)
       <div class="row">
@@ -25,7 +27,7 @@
         <div class="act">
           <span class="badge">{{ $item->tingkat === 1 ? 'Lurah' : ($item->tingkat === 2 ? 'Sekretaris' : 'Kepala Seksi') }}</span>
           <a href="{{ route('admin.perangkat.edit', $item) }}" class="btn sm sec">Edit</a>
-          <form method="POST" action="{{ route('admin.perangkat.destroy', $item) }}" onsubmit="return confirm('Hapus jabatan {{ addslashes($item->jabatan) }}?')">
+          <form method="POST" action="{{ route('admin.perangkat.destroy', $item) }}" data-confirm="Hapus jabatan {{ $item->jabatan }}?">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn sm red">Hapus</button>

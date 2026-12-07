@@ -8,6 +8,8 @@
     <a href="{{ route('admin.pengurus.rt.create') }}" class="btn">+ Tambah RT</a>
   </div>
 
+  <input type="search" class="search" data-filter=".rwbox" placeholder="Cari nama, RW, atau RT" aria-label="Cari nama, RW, atau RT">
+
   @forelse ($rw as $item)
     <div class="rwbox">
       <div class="top">
@@ -43,7 +45,7 @@
           </div>
           <div class="act">
             <a href="{{ route('admin.pengurus.rt.edit', $rt) }}" class="btn sm sec">Edit</a>
-            <form method="POST" action="{{ route('admin.pengurus.rt.destroy', $rt) }}" onsubmit="return confirm('Hapus data RT {{ sprintf('%02d', $rt->nomor) }} dari RW {{ sprintf('%02d', $item->nomor) }}?')">
+            <form method="POST" action="{{ route('admin.pengurus.rt.destroy', $rt) }}" data-confirm="Hapus data RT {{ sprintf('%02d', $rt->nomor) }} dari RW {{ sprintf('%02d', $item->nomor) }}?">
               @csrf
               @method('DELETE')
               <button type="submit" class="btn sm red">Hapus</button>
