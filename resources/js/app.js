@@ -120,6 +120,78 @@ function revealBeranda() {
     });
 }
 
+/* ----- Popup pengumuman (Beranda) ----- */
+function popupBeranda() {
+    const popup = $('#popup');
+    if (!popup) return;
+
+    setTimeout(() => popup.classList.add('show'), 600);
+    $('#closePopup')?.addEventListener('click', () => popup.classList.remove('show'));
+    popup.addEventListener('click', (e) => {
+        if (e.target === popup) popup.classList.remove('show');
+    });
+}
+
+/* ----- Form Cek Pengajuan (tampilan saja, aktif di Milestone 9) ----- */
+function formCekPengajuan() {
+    const form = $('#cekForm');
+    if (!form) return;
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const hasil = $('#hasil');
+        hasil.style.display = 'block';
+        hasil.textContent = `Nomor ${$('#nomor').value.trim()} belum terhubung ke database. Fitur ini aktif di Milestone 9.`;
+    });
+}
+
+/* ----- Peta RW: klik kartu RW menampilkan detailnya ----- */
+function petaRw() {
+    const kartu = $$('.rw');
+    const panel = $('#det');
+    if (!kartu.length || !panel) return;
+
+    kartu.forEach((el) => el.addEventListener('click', () => {
+        kartu.forEach((x) => x.classList.remove('on'));
+        el.classList.add('on');
+
+        panel.innerHTML = el.querySelector('template')?.innerHTML ?? '';
+        panel.style.display = 'block';
+        panel.style.animation = 'none';
+        panel.offsetHeight; // paksa reflow supaya animasi diulang
+        panel.style.animation = 'fadeUp .5s both';
+    }));
+}
+
+/* ----- Pelayanan: cari otomatis setelah berhenti mengetik ----- */
+function pencarianLayanan() {
+    const input = $('#q');
+    const form = input?.closest('form');
+    if (!input || !form) return;
+
+    let timer;
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => form.requestSubmit(), 450);
+    });
+
+    // Setelah halaman dimuat ulang oleh pencarian, kembalikan fokus ke kolom cari.
+    if (new URLSearchParams(window.location.search).has('q')) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+    }
+}
+
+/* ----- Sorot kartu sesuai #hash di URL (mis. /pelayanan#ktp-pemula) ----- */
+function sorotKartu() {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const kartu = id ? document.getElementById(id) : null;
+    if (!kartu) return;
+
+    kartu.classList.add('in', 'hl');
+    setTimeout(() => kartu.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+}
+
 function siap(fn) {
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', fn);
@@ -131,6 +203,13 @@ function siap(fn) {
 siap(() => {
     menuMobile();
     headerScroll();
-    if (document.body.dataset.halaman === 'beranda') revealBeranda();
+    if (document.body.dataset.halaman === 'beranda') {
+        revealBeranda();
+        popupBeranda();
+        formCekPengajuan();
+    }
     window.initReveal();
+    petaRw();
+    pencarianLayanan();
+    sorotKartu();
 });
