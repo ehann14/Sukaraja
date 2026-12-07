@@ -55,7 +55,6 @@
         @endforeach
       </div>
 
-      <p class="note2">Semua angka masih 0. Data per RW akan diisi lewat panel admin, dan total dihitung otomatis.</p>
     </div>
   </section>
 @endsection

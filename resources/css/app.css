@@ -86,7 +86,7 @@ nav a:hover,nav a.active{background:#eff6ff;color:var(--primary)}
 
 /* Footer */
 footer{background:#0f172a;color:#cbd5e1;padding:56px 0 24px}
-.f-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px}
+.f-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:40px}
 footer h3{color:#fff;margin-bottom:14px;font-size:1.05rem}
 footer p,footer li{font-size:.92rem}
 footer ul{list-style:none}footer li{margin-bottom:8px}

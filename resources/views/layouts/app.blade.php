@@ -13,14 +13,12 @@
         ['label' => 'Data', 'route' => 'data-kelurahan', 'aktif' => 'data-kelurahan'],
         ['label' => 'Peta RW', 'route' => 'peta-rw', 'aktif' => 'peta-rw'],
         ['label' => 'Pelayanan', 'route' => 'pelayanan', 'aktif' => 'pelayanan*'],
-        ['label' => 'Kontak', 'route' => 'kontak', 'aktif' => 'kontak'],
     ];
 
     $tautanCepat = $isBeranda
         ? [
             ['label' => 'Pelayanan', 'url' => route('pelayanan')],
             ['label' => 'Cek Pengajuan', 'url' => route('beranda').'#cek'],
-            ['label' => 'Pengaduan', 'url' => route('kontak')],
             ['label' => 'Peta RW', 'url' => route('peta-rw')],
         ]
         : collect(array_slice($menu, 1))->map(fn ($item) => ['label' => $item['label'], 'url' => route($item['route'])])->all();
@@ -75,15 +73,6 @@
           <a href="https://instagram.com/{{ $kel['instagram'] }}" target="_blank" rel="noopener">Instagram</a>
           <a href="https://facebook.com/{{ $kel['facebook'] }}" target="_blank" rel="noopener">Facebook</a>
         </div>
-      </div>
-      <div>
-        <h3>Hubungi Kami</h3>
-        <ul>
-          <li>📱 {{ $kel['telepon'] }}</li>
-          <li>📍 {{ $kel['alamat'] }}</li>
-          <li>☎️ {{ $kel['telepon_kantor'] }}</li>
-          <li>✉️ {{ $kel['email'] }}</li>
-        </ul>
       </div>
       <div>
         <h3>Tautan Cepat</h3>
