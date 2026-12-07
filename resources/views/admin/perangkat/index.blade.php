@@ -1,0 +1,39 @@
+@extends('admin.layouts.admin')
+
+@section('title', 'Struktur Organisasi')
+
+@section('content')
+  <div class="head">
+    <h1>Struktur Organisasi Kelurahan</h1>
+    <a href="{{ route('admin.perangkat.create') }}" class="btn">+ Tambah Jabatan</a>
+  </div>
+
+  <div class="rwbox">
+    @forelse ($perangkat as $item)
+      <div class="row">
+        <div class="person">
+          @if ($item->foto_url)
+            <img class="foto" src="{{ $item->foto_url }}" alt="Foto {{ $item->jabatan }}">
+          @else
+            <span class="foto ph">{{ $item->inisial }}</span>
+          @endif
+          <div>
+            <b>{{ $item->jabatan }}</b>
+            <span class="muted">{{ $item->nama ?: 'Nama belum diisi' }} · {{ $item->kontak ?: 'Kontak belum diisi' }}</span>
+          </div>
+        </div>
+        <div class="act">
+          <span class="badge">{{ $item->tingkat === 1 ? 'Lurah' : ($item->tingkat === 2 ? 'Sekretaris' : 'Kepala Seksi') }}</span>
+          <a href="{{ route('admin.perangkat.edit', $item) }}" class="btn sm sec">Edit</a>
+          <form method="POST" action="{{ route('admin.perangkat.destroy', $item) }}" onsubmit="return confirm('Hapus jabatan {{ addslashes($item->jabatan) }}?')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn sm red">Hapus</button>
+          </form>
+        </div>
+      </div>
+    @empty
+      <div class="row"><span class="muted">Belum ada data struktur organisasi.</span></div>
+    @endforelse
+  </div>
+@endsection

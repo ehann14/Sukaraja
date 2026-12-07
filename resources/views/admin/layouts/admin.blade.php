@@ -13,7 +13,7 @@ a{color:inherit;text-decoration:none}
 .topbar{background:#0f3d6e;color:#fff}
 .topbar .in{max-width:1100px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .topbar .brand{font-weight:700;font-size:1.05rem}
-.topbar nav{display:flex;gap:6px;flex:1}
+.topbar nav{display:flex;gap:6px;flex:1;flex-wrap:wrap}
 .topbar nav a{padding:8px 14px;border-radius:8px;font-size:.92rem;opacity:.85}
 .topbar nav a:hover,.topbar nav a.on{background:rgba(255,255,255,.16);opacity:1}
 .topbar .right{display:flex;gap:10px;align-items:center;font-size:.9rem}
@@ -40,7 +40,7 @@ th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #e2e8f0;vertical
 th{background:#f8fafc;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#475569}
 tfoot td{font-weight:700;background:#f8fafc}
 td.num,th.num{text-align:right}
-.act{display:flex;gap:6px;flex-wrap:nowrap}
+.act{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
 .act form{display:inline}
 .muted{color:#64748b;font-size:.85rem}
 .badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#e0f2fe;color:#075985;font-size:.78rem;font-weight:600}
@@ -78,6 +78,7 @@ textarea{min-height:130px;resize:vertical}
       <a href="{{ route('admin.layanan.index') }}" @class(['on' => request()->routeIs('admin.layanan.*')])>Pelayanan</a>
       <a href="{{ route('admin.data.index') }}" @class(['on' => request()->routeIs('admin.data.*')])>Data</a>
       <a href="{{ route('admin.pengurus.index') }}" @class(['on' => request()->routeIs('admin.pengurus.*')])>Pengurus RT/RW</a>
+      <a href="{{ route('admin.perangkat.index') }}" @class(['on' => request()->routeIs('admin.perangkat.*')])>Struktur Organisasi</a>
     </nav>
     <div class="right">
       <a href="{{ route('beranda') }}" target="_blank" rel="noopener">Lihat Website ↗</a>

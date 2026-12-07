@@ -2,16 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Perangkat;
 use Illuminate\Contracts\View\View;
 
 class BerandaController extends Controller
 {
     /**
-     * Data di bawah ini SEMENTARA (Milestone 3: tampilan saja).
-     * Milestone 4 s/d 8 menggantinya dengan data dari database.
+     * Statistik & kinerja masih SEMENTARA (Milestone 3: tampilan saja).
+     * Struktur organisasi sudah diambil dari tabel `perangkats`.
      */
     public function index(): View
     {
+        $perangkat = Perangkat::urut()->get()->groupBy('tingkat');
+
         return view('pages.beranda', [
             'statistik' => [
                 ['label' => 'Penduduk', 'nilai' => 0],
@@ -26,14 +29,9 @@ class BerandaController extends Controller
                 ['label' => 'Ekonomi', 'nilai' => 0],
                 ['label' => 'Pembangunan', 'nilai' => 0],
             ],
-            'lurah' => ['ikon' => '🏛️', 'jabatan' => 'Lurah'],
-            'sekretaris' => ['ikon' => '🗂️', 'jabatan' => 'Sekretaris Kelurahan'],
-            'kepalaSeksi' => [
-                ['ikon' => '🏢', 'jabatan' => 'Kasi Pemerintahan'],
-                ['ikon' => '🏗️', 'jabatan' => 'Kasi Ekonomi & Pembangunan'],
-                ['ikon' => '🤝', 'jabatan' => 'Kasi Kesejahteraan Sosial'],
-                ['ikon' => '🧾', 'jabatan' => 'Kasi Pelayanan Umum'],
-            ],
+            'pimpinan' => $perangkat->get(1, collect()),
+            'sekretariat' => $perangkat->get(2, collect()),
+            'kepalaSeksi' => $perangkat->get(3, collect()),
         ]);
     }
 }

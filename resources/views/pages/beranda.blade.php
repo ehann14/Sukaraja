@@ -32,17 +32,27 @@
       <h2>Kenali perangkat kelurahan yang melayani Anda.</h2>
       <p class="sub">Struktur organisasi Kelurahan Sukaraja, mulai dari Lurah hingga para Kepala Seksi.</p>
       <div class="org-tree">
-        <div class="org-level">
-          <article class="card org-card"><div class="avatar">{{ $lurah['ikon'] }}</div><h3>{{ $lurah['jabatan'] }}</h3><p>(isi nama pejabat)</p></article>
-        </div>
-        <div class="org-level">
-          <article class="card org-card"><div class="avatar">{{ $sekretaris['ikon'] }}</div><h3>{{ $sekretaris['jabatan'] }}</h3><p>(isi nama pejabat)</p></article>
-        </div>
-        <div class="org-level four">
-          @foreach ($kepalaSeksi as $seksi)
-            <article class="card org-card"><div class="avatar">{{ $seksi['ikon'] }}</div><h3>{{ $seksi['jabatan'] }}</h3><p>(isi nama pejabat)</p></article>
-          @endforeach
-        </div>
+        @if ($pimpinan->isNotEmpty())
+          <div class="org-level">
+            @foreach ($pimpinan as $p)
+              @include('pages.partials.kartu-perangkat', ['p' => $p])
+            @endforeach
+          </div>
+        @endif
+        @if ($sekretariat->isNotEmpty())
+          <div class="org-level">
+            @foreach ($sekretariat as $p)
+              @include('pages.partials.kartu-perangkat', ['p' => $p])
+            @endforeach
+          </div>
+        @endif
+        @if ($kepalaSeksi->isNotEmpty())
+          <div class="org-level four">
+            @foreach ($kepalaSeksi as $p)
+              @include('pages.partials.kartu-perangkat', ['p' => $p])
+            @endforeach
+          </div>
+        @endif
       </div>
       <div class="center"><a href="{{ route('tentang') }}" class="btn btn-primary">Lihat Profil Lengkap</a></div>
     </div>

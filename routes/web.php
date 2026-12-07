@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\LayananController as AdminLayananController;
 use App\Http\Controllers\Admin\PengurusController;
+use App\Http\Controllers\Admin\PerangkatController;
 use App\Http\Controllers\Admin\RwController as AdminRwController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\DataKelurahanController;
@@ -35,6 +36,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::resource('layanan', AdminLayananController::class)->except('show');
         Route::resource('data', AdminRwController::class)->except('show')->parameters(['data' => 'rw']);
+
+        // Struktur organisasi kelurahan (Lurah, Sekretaris, Kasi)
+        Route::resource('perangkat', PerangkatController::class)->except('show')->parameters(['perangkat' => 'perangkat']);
 
         // Data pribadi Ketua RW & RT (nama, kontak, foto)
         Route::prefix('pengurus')->name('pengurus.')->group(function () {

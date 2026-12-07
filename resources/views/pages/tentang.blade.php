@@ -54,13 +54,11 @@
       <span class="eyebrow reveal">Perangkat</span>
       <h2 class="reveal">Struktur Organisasi</h2>
       <div class="grid">
-        @foreach ($perangkat as $jabatan)
-          <div class="card reveal">
-            <div class="avatar">{{ \Illuminate\Support\Str::substr($jabatan, 0, 1) }}</div>
-            <h3>{{ $jabatan }}</h3>
-            <p>(isi nama pejabat)</p>
-          </div>
-        @endforeach
+        @forelse ($perangkat as $p)
+          @include('pages.partials.kartu-perangkat', ['p' => $p, 'reveal' => true])
+        @empty
+          <p class="sub">Struktur organisasi belum diisi.</p>
+        @endforelse
       </div>
     </div>
   </section>

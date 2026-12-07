@@ -181,7 +181,10 @@ footer li a:hover{transform:translateX(4px)}
 .page-hero .eyebrow{color:#bfdbfe;animation:fadeUp .7s both}.page-hero h1{font-size:clamp(1.8rem,4vw,2.6rem);animation:fadeUp .7s .1s both}.page-hero p{color:#dbeafe;max-width:620px;margin-top:8px;animation:fadeUp .7s .2s both}
 .two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:start}
 .facts{list-style:none}.facts li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.93rem}.facts li span{color:var(--muted)}
-.avatar{width:56px;height:56px;border-radius:50%;background:#eff6ff;color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:1.2rem;margin-bottom:12px}
+/* DIUBAH: ditambah overflow:hidden agar foto terpotong bulat */
+.avatar{width:56px;height:56px;border-radius:50%;background:#eff6ff;color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:1.2rem;margin-bottom:12px;overflow:hidden}
+/* DITAMBAH: foto di dalam avatar */
+.avatar img{width:100%;height:100%;object-fit:cover}
 .grid.two{grid-template-columns:1fr 1fr}.grid.four{grid-template-columns:repeat(4,1fr)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 0}
 .chip{padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:.9rem;font-weight:600;color:#334155;transition:.2s}
@@ -214,13 +217,14 @@ th,td{padding:12px 16px;text-align:left;font-size:.93rem}th{background:#eff6ff;c
 .news-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
 /* Struktur pegawai */
 .org-tree{margin-top:36px}
-.org-level{display:flex;justify-content:center;position:relative}
+.org-level{display:flex;justify-content:center;position:relative;gap:20px}
 .org-level+.org-level{margin-top:44px}
 .org-level+.org-level::before{content:"";position:absolute;top:-44px;left:50%;width:2px;height:44px;background:#cbd5e1}
 .org-level.four{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .org-card{align-items:center;text-align:center;width:100%;max-width:280px}
 .org-level.four .org-card{max-width:none}
-.org-card .avatar{margin:0 auto 12px;font-size:1.5rem}
+/* DIUBAH: avatar lebih besar (88px) supaya foto pejabat jelas */
+.org-card .avatar{margin:0 auto 12px;width:88px;height:88px;font-size:2rem}
 .org-card p{flex:none}
 @media(max-width:900px){.org-level.four{grid-template-columns:1fr 1fr}}
 @media(max-width:720px){.org-level.four{grid-template-columns:1fr}.org-card{max-width:none}}

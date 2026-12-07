@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Perangkat;
 use Illuminate\Contracts\View\View;
 
 class TentangController extends Controller
@@ -9,6 +10,7 @@ class TentangController extends Controller
     /**
      * Data profil SEMENTARA (tampilan saja).
      * Teks bertanda "(isi ...)" / "(Sesuaikan ...)" diganti data resmi kelurahan.
+     * Perangkat kelurahan diambil dari tabel `perangkats`.
      */
     public function index(): View
     {
@@ -27,14 +29,7 @@ class TentangController extends Controller
                 'Memperkuat partisipasi dan kegiatan masyarakat',
                 'Mendukung pembangunan dan kebersihan lingkungan',
             ],
-            'perangkat' => [
-                'Lurah',
-                'Sekretaris Kelurahan',
-                'Kasi Pemerintahan',
-                'Kasi Ekonomi & Pembangunan',
-                'Kasi Kesejahteraan Sosial',
-                'Kasi Pelayanan Umum',
-            ],
+            'perangkat' => Perangkat::urut()->get(),
         ]);
     }
 }
