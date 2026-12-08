@@ -8,7 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['slug', 'nama', 'kategori', 'estimasi', 'biaya', 'deskripsi', 'persyaratan'])]
 class Layanan extends Model
 {
-    public const KATEGORI = ['Kependudukan', 'Surat Keterangan'];
+    public const KATEGORI = [
+        'Kependudukan & Status',
+        'Pernikahan & Keagamaan',
+        'Kelahiran & Kematian',
+        'Pertanahan',
+        'Sosial & Kesejahteraan',
+        'Ketenagakerjaan & Pendidikan',
+        'Administrasi Lainnya',
+    ];
 
     /**
      * Persyaratan disimpan sebagai teks, satu persyaratan per baris.
