@@ -39,8 +39,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('layanan', AdminLayananController::class)->except('show');
         Route::resource('data', AdminRwController::class)->except('show')->parameters(['data' => 'rw']);
 
-        // Ringkasan & pintasan peta wilayah RW
-        Route::get('peta', [PetaController::class, 'index'])->name('peta.index');
+        // Peta wilayah RW: edit garis batas SAJA (tanpa form data RW)
+        // admin.peta.index | admin.peta.store | admin.peta.edit | admin.peta.update
+        Route::resource('peta', PetaController::class)
+            ->only(['index', 'store', 'edit', 'update'])
+            ->parameters(['peta' => 'rw']);
 
         // Struktur organisasi kelurahan (Lurah, Sekretaris, Kasi, Staf)
         Route::resource('perangkat', PerangkatController::class)->except('show')->parameters(['perangkat' => 'perangkat']);
