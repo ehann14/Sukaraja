@@ -29,7 +29,7 @@ class TentangController extends Controller
                 'Memperkuat partisipasi dan kegiatan masyarakat',
                 'Mendukung pembangunan dan kebersihan lingkungan',
             ],
-            'perangkat' => Perangkat::urut()->get(),
+            'perangkat' => Perangkat::urut()->get()->groupBy('tingkat'),
         ]);
     }
 }

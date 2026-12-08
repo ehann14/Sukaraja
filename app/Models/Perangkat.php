@@ -16,7 +16,16 @@ class Perangkat extends Model
     public const TINGKAT = [
         1 => 'Lurah (puncak bagan)',
         2 => 'Sekretaris (di bawah Lurah)',
-        3 => 'Kepala Seksi (baris paling bawah)',
+        3 => 'Kepala Seksi (baris di bawah Sekretaris)',
+        4 => 'Staf (pelaksana, tampil di halaman Tentang)',
+    ];
+
+    /** Label singkat & judul kelompok per tingkat. */
+    public const LABEL = [
+        1 => 'Lurah',
+        2 => 'Sekretaris',
+        3 => 'Kepala Seksi',
+        4 => 'Staf',
     ];
 
     protected function casts(): array

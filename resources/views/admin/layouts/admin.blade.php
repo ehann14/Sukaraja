@@ -14,6 +14,7 @@
     ['admin.dashboard', 'admin.dashboard', 'Dashboard', 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'],
     ['admin.layanan.index', 'admin.layanan.*', 'Pelayanan', 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h7M9 17h7'],
     ['admin.data.index', 'admin.data.*', 'Data Kelurahan', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
+    ['admin.peta.index', 'admin.peta.*', 'Peta Wilayah RW', 'M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12a2 2 0 100-4 2 2 0 000 4z'],
     ['admin.pengurus.index', 'admin.pengurus.*', 'Pengurus RT/RW', 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 4a4 4 0 010 7M18 15a6 6 0 014 6'],
     ['admin.perangkat.index', 'admin.perangkat.*', 'Struktur Organisasi', 'M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4'],
   ];

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LayananController as AdminLayananController;
 use App\Http\Controllers\Admin\PengurusController;
+use App\Http\Controllers\Admin\PetaController;
 use App\Http\Controllers\Admin\PerangkatController;
 use App\Http\Controllers\Admin\RwController as AdminRwController;
 use App\Http\Controllers\BerandaController;
@@ -38,7 +39,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('layanan', AdminLayananController::class)->except('show');
         Route::resource('data', AdminRwController::class)->except('show')->parameters(['data' => 'rw']);
 
-        // Struktur organisasi kelurahan (Lurah, Sekretaris, Kasi)
+        // Ringkasan & pintasan peta wilayah RW
+        Route::get('peta', [PetaController::class, 'index'])->name('peta.index');
+
+        // Struktur organisasi kelurahan (Lurah, Sekretaris, Kasi, Staf)
         Route::resource('perangkat', PerangkatController::class)->except('show')->parameters(['perangkat' => 'perangkat']);
 
         // Data pribadi Ketua RW & RT (nama, kontak, foto)

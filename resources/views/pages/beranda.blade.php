@@ -3,7 +3,7 @@
 @section('halaman', 'beranda')
 
 @section('content')
-  <section class="hero">
+  <section class="hero" style="--hero-img: url('{{ asset('images/hero.jpg') }}')">
     <div class="container">
       <span class="eyebrow">Portal Resmi Kelurahan</span>
       <h1>Selamat datang di Kelurahan Sukaraja</h1>
@@ -30,26 +30,26 @@
     <div class="container">
       <span class="eyebrow">Struktur Pegawai</span>
       <h2>Kenali perangkat kelurahan yang melayani Anda.</h2>
-      <p class="sub">Struktur organisasi Kelurahan Sukaraja, mulai dari Lurah hingga para Kepala Seksi.</p>
+      <p class="sub">Struktur organisasi Kelurahan Sukaraja, mulai dari Lurah, Sekretaris, Kepala Seksi, hingga staf pelaksana (selengkapnya di halaman Tentang).</p>
       <div class="org-tree">
         @if ($pimpinan->isNotEmpty())
           <div class="org-level">
             @foreach ($pimpinan as $p)
-              @include('pages.partials.kartu-perangkat', ['p' => $p])
+              <div class="org-item">@include('pages.partials.kartu-perangkat', ['p' => $p])</div>
             @endforeach
           </div>
         @endif
         @if ($sekretariat->isNotEmpty())
           <div class="org-level">
             @foreach ($sekretariat as $p)
-              @include('pages.partials.kartu-perangkat', ['p' => $p])
+              <div class="org-item">@include('pages.partials.kartu-perangkat', ['p' => $p])</div>
             @endforeach
           </div>
         @endif
         @if ($kepalaSeksi->isNotEmpty())
-          <div class="org-level four">
+          <div class="org-level branch">
             @foreach ($kepalaSeksi as $p)
-              @include('pages.partials.kartu-perangkat', ['p' => $p])
+              <div class="org-item">@include('pages.partials.kartu-perangkat', ['p' => $p])</div>
             @endforeach
           </div>
         @endif

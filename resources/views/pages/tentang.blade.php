@@ -53,13 +53,29 @@
     <div class="container">
       <span class="eyebrow reveal">Perangkat</span>
       <h2 class="reveal">Struktur Organisasi</h2>
-      <div class="grid">
-        @forelse ($perangkat as $p)
-          @include('pages.partials.kartu-perangkat', ['p' => $p, 'reveal' => true])
-        @empty
-          <p class="sub">Struktur organisasi belum diisi.</p>
-        @endforelse
-      </div>
+      @php
+        $kelompok = [
+          1 => ['judul' => 'Lurah', 'kelas' => 'pimpinan'],
+          2 => ['judul' => 'Sekretaris Kelurahan', 'kelas' => 'pimpinan'],
+          3 => ['judul' => 'Kepala Seksi', 'kelas' => 'seksi'],
+          4 => ['judul' => 'Staf Kelurahan', 'kelas' => 'staf'],
+        ];
+      @endphp
+      @foreach ($kelompok as $tingkat => $info)
+        @if ($perangkat->get($tingkat, collect())->isNotEmpty())
+          <div class="org-group">
+            <h3 class="org-group-title reveal">{{ $info['judul'] }}</h3>
+            <div class="org-row {{ $info['kelas'] }}">
+              @foreach ($perangkat[$tingkat] as $p)
+                @include('pages.partials.kartu-perangkat', ['p' => $p, 'reveal' => true])
+              @endforeach
+            </div>
+          </div>
+        @endif
+      @endforeach
+      @if ($perangkat->isEmpty())
+        <p class="sub">Struktur organisasi belum diisi.</p>
+      @endif
     </div>
   </section>
 @endsection

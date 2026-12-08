@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * CRUD struktur organisasi kelurahan:
- * Lurah, Sekretaris, dan Kepala Seksi (nama, kontak, foto).
+ * Lurah, Sekretaris, Kepala Seksi, dan Staf (nama, kontak, foto).
  */
 class PerangkatController extends Controller
 {
@@ -23,12 +23,17 @@ class PerangkatController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        $tingkat = (int) $request->query('tingkat', 3);
+        if (! array_key_exists($tingkat, Perangkat::TINGKAT)) {
+            $tingkat = 3;
+        }
+
         return view('admin.perangkat.form', [
             'item' => new Perangkat([
-                'tingkat' => 3,
-                'urutan' => (int) Perangkat::where('tingkat', 3)->max('urutan') + 1,
+                'tingkat' => $tingkat,
+                'urutan' => (int) Perangkat::where('tingkat', $tingkat)->max('urutan') + 1,
             ]),
         ]);
     }

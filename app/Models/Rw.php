@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['nomor', 'laki_laki', 'perempuan', 'kk', 'nama_ketua', 'kontak', 'foto'])]
+#[Fillable(['nomor', 'laki_laki', 'perempuan', 'kk', 'nama_ketua', 'kontak', 'foto', 'batas_wilayah'])]
 class Rw extends Model
 {
     protected $table = 'rws';
@@ -19,6 +19,8 @@ class Rw extends Model
             'laki_laki' => 'integer',
             'perempuan' => 'integer',
             'kk' => 'integer',
+            // Daftar titik batas wilayah: [[lat, lng], [lat, lng], ...]
+            'batas_wilayah' => 'array',
         ];
     }
 
