@@ -23,6 +23,9 @@
           <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer">
             <input type="checkbox" id="cbSnap" checked> Tempel otomatis ke titik RW lain
           </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer">
+            <input type="checkbox" id="cbIsi" checked> Isi warna wilayah
+          </label>
         </div>
 
         <div id="lompatRw" class="act" style="margin-bottom:10px;flex-wrap:wrap;display:none">
@@ -30,7 +33,7 @@
         </div>
 
         <div id="petaAdmin" style="height:520px;border-radius:12px;border:1px solid var(--line);position:relative;z-index:0"></div>
-        <div class="hint" style="margin-top:8px">Klik peta untuk menambah titik batas secara berurutan mengelilingi wilayah RW (minimal 3 titik). Setiap titik diberi nomor sesuai urutan klik. Seret titik biru untuk menggeser. Untuk menghapus satu titik saja (misalnya titik 5 tanpa menghapus titik 6 dan seterusnya), klik titik itu sampai berwarna merah lalu tekan <b>Hapus titik terpilih</b> (atau tombol Delete di keyboard, atau klik kanan titiknya). Garis putus-putus berwarna adalah RW lain sebagai acuan, titik kecil di garisnya adalah titik batas RW tersebut. Saat <b>Tempel otomatis</b> aktif, titik yang Anda klik atau seret di dekat titik RW lain akan menempel persis di titik itu, sehingga perbatasan antar-RW tidak bergeser atau berlubang. Gunakan tombol <b>Satelit</b> di pojok kanan atas peta untuk melihat posisi sebenarnya.</div>
+        <div class="hint" style="margin-top:8px">Klik peta untuk menambah titik batas secara berurutan mengelilingi wilayah RW (minimal 3 titik). Setiap titik diberi nomor sesuai urutan klik. Seret titik biru untuk menggeser. Untuk menghapus satu titik saja (misalnya titik 5 tanpa menghapus titik 6 dan seterusnya), klik titik itu sampai berwarna hitam berlingkar kuning lalu tekan <b>Hapus titik terpilih</b> (atau tombol Delete di keyboard, atau klik kanan titiknya). Garis berwarna dengan label RW adalah batas RW lain (warnanya sama dengan di peta RW website), titik putih kecil di garisnya adalah titik batas RW tersebut, dan RW yang sedang Anda edit digambar paling tebal. Saat <b>Tempel otomatis</b> aktif, titik yang Anda klik atau seret di dekat titik RW lain akan menempel persis di titik itu, sehingga perbatasan antar-RW tidak bergeser atau berlubang. Gunakan tombol <b>Satelit</b> di pojok kanan atas peta untuk melihat posisi sebenarnya.</div>
         <div class="act" style="margin-top:10px;flex-wrap:wrap">
           <button type="button" class="btn sm sec" id="btnFokus">Pusatkan ke RW ini</button>
           <button type="button" class="btn sm red" id="btnHapusPilih" disabled>Hapus titik terpilih</button>
@@ -58,9 +61,9 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     .titik-batas{width:22px;height:22px;border-radius:50%;background:#1d4ed8;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:grab;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
-    .titik-batas.pilih{background:#dc2626;transform:scale(1.25);box-shadow:0 0 0 3px rgba(220,38,38,.35)}
+    .titik-batas.pilih{background:#0f172a !important;transform:scale(1.25);box-shadow:0 0 0 3px #facc15}
     #btnHapusPilih:disabled{opacity:.45;cursor:not-allowed}
-    .label-lain{background:rgba(255,255,255,.92);border:0;box-shadow:0 2px 8px rgba(15,23,42,.25);font-weight:700;color:#334155;padding:2px 8px}
+    .label-lain{background:rgba(255,255,255,.92);border:0;box-shadow:0 2px 8px rgba(15,23,42,.25);font-weight:700;color:#1e3a8a;padding:2px 8px}
     .label-lain::before{display:none}
   </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -71,6 +74,7 @@
       const info = document.getElementById('infoTitik');
       const cbLain = document.getElementById('cbLain');
       const cbSnap = document.getElementById('cbSnap');
+      const cbIsi = document.getElementById('cbIsi');
       const boxLompat = document.getElementById('lompatRw');
       const btnHapusPilih = document.getElementById('btnHapusPilih');
       if (!wadah || !simpan) return;
@@ -82,11 +86,14 @@
       const lainnya = @json($lainnya ?? []);
       const warna = ['#1d4ed8', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#475569'];
       const pusat = [-6.9024, 107.5744]; // sekitar Kelurahan Sukaraja, Cicendo
+      const nomorSaya = @json($item->nomor);
+      const warnaRw = (n) => warna[(n - 1) % warna.length];
       const nomorRw = (n) => 'RW ' + String(n).padStart(2, '0');
       let titik = [];
       try { titik = JSON.parse(simpan.value || '[]') || []; } catch (e) { titik = []; }
 
-      const peta = L.map(wadah).setView(pusat, 16);
+      // preferCanvas: garis digambar di <canvas>, supaya tidak terkena aturan global `svg{...}` di admin.css
+      const peta = L.map(wadah, { preferCanvas: true }).setView(pusat, 16);
       const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(peta);
       const satelit = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
       L.control.layers({ 'Peta': osm, 'Satelit': satelit }, null, { position: 'topright' }).addTo(peta);
@@ -94,15 +101,18 @@
       // ---- RW lain sebagai acuan (tidak menangkap klik, jadi tetap bisa dijadikan patokan menggambar) ----
       const acuan = L.featureGroup();
       const poligonLain = {};
+      const garisLain = []; // poligon RW lain, dipakai untuk menyalakan/mematikan isi warna
       const titikLain = []; // semua titik batas RW lain, dipakai untuk snap
 
       lainnya.forEach((x) => {
-        const w = warna[(x.nomor - 1) % warna.length];
+        const w = warnaRw(x.nomor);
         const grup = L.featureGroup();
 
-        L.polygon(x.titik, { color: w, weight: 3, dashArray: '6 6', fillColor: w, fillOpacity: 0.1, interactive: false })
+        // Sama seperti peta RW di website: garis solid berwarna per RW.
+        const garis = L.polygon(x.titik, { color: w, weight: 3, opacity: 1, fillColor: w, fillOpacity: 0.2, interactive: false })
           .bindTooltip(nomorRw(x.nomor), { permanent: true, direction: 'center', className: 'label-lain' })
           .addTo(grup);
+        garisLain.push(garis);
 
         x.titik.forEach((p) => {
           titikLain.push(p);
@@ -148,7 +158,15 @@
       }
 
       // ---- Poligon RW yang sedang diedit ----
-      const poligon = L.polygon([], { color: '#1d4ed8', weight: 3, fillOpacity: 0.2 }).addTo(peta);
+      const warnaSaya = warnaRw(nomorSaya);
+      const poligon = L.polygon([], { color: warnaSaya, weight: 5, opacity: 1, fillColor: warnaSaya, fillOpacity: 0.3 }).addTo(peta);
+
+      // Isi warna wilayah dinyalakan/dimatikan (berguna saat melihat peta satelit)
+      function aturIsi() {
+        garisLain.forEach((g) => g.setStyle({ fillOpacity: cbIsi.checked ? 0.2 : 0 }));
+        poligon.setStyle({ fillOpacity: cbIsi.checked ? 0.3 : 0.05 });
+      }
+      cbIsi.addEventListener('change', aturIsi);
       let penanda = [];
       let terpilih = null; // indeks titik yang sedang dipilih untuk dihapus
 
@@ -167,6 +185,7 @@
 
       function perbarui() {
         poligon.setLatLngs(titik);
+        poligon.bringToFront();
         simpan.value = titik.length ? JSON.stringify(titik.map((p) => [+p[0].toFixed(6), +p[1].toFixed(6)])) : '';
         info.textContent = titik.length + ' titik' + (titik.length > 0 && titik.length < 3 ? ' (minimal 3)' : '');
       }
@@ -176,7 +195,7 @@
         penanda = titik.map((p, i) => {
           const m = L.marker(p, {
             draggable: true,
-            icon: L.divIcon({ className: '', html: '<div class="titik-batas">' + (i + 1) + '</div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
+            icon: L.divIcon({ className: '', html: '<div class="titik-batas" style="background:' + warnaSaya + '">' + (i + 1) + '</div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
           }).addTo(peta);
           m.on('drag', (e) => {
             const s = tempel(e.latlng);
