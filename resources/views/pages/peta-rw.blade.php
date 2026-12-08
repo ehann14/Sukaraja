@@ -5,10 +5,19 @@
 @push('head')
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
-    #peta{height:440px;border-radius:16px;border:1px solid var(--border);position:relative;z-index:0;margin-top:28px}
-    .rw-label{background:rgba(255,255,255,.92);border:0;box-shadow:0 2px 8px rgba(15,23,42,.25);font-weight:700;color:#1e3a8a}
+    #areaPeta{scroll-margin-top:84px;margin-top:8px}
+    .peta-bar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+    .peta-aksi{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .peta-aksi .chip{font-family:inherit}
+    .chip-cek{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:#fff;font-size:.9rem;font-weight:600;color:#334155;cursor:pointer}
+    .chip-cek input{accent-color:var(--primary);width:16px;height:16px}
+    #peta{height:520px;border-radius:16px;border:1px solid var(--border);position:relative;z-index:0;margin-top:16px}
+    .rw-label{background:rgba(255,255,255,.92);border:0;box-shadow:0 2px 8px rgba(15,23,42,.25);font-weight:700;color:#1e3a8a;padding:2px 8px}
     .rw-label::before{display:none}
-    @media(max-width:720px){#peta{height:340px}}
+    .rw-label.on{background:#1e3a8a;color:#fff;font-size:1rem;padding:4px 12px}
+    .tetangga{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:.92rem;color:var(--muted)}
+    .tetangga .chip{font-family:inherit}
+    @media(max-width:720px){#peta{height:380px}}
   </style>
 @endpush
 
@@ -17,13 +26,32 @@
     <div class="container">
       <span class="eyebrow">Peta Wilayah</span>
       <h1>Peta &amp; Daftar RW</h1>
-      <p>Pilih RW untuk melihat garis batas wilayah dan informasinya.</p>
+      <p>Lihat seluruh wilayah Kelurahan Sukaraja, lalu pilih RW untuk melihat letak pastinya dan batasnya dengan RW lain.</p>
     </div>
   </section>
 
   <section>
     <div class="container">
-      <h2 class="reveal">Daftar RW</h2>
+      <div id="areaPeta">
+        <div class="peta-bar">
+          <div>
+            <h2 class="reveal">Peta Wilayah Kelurahan Sukaraja</h2>
+            <p class="note2" id="infoPeta" style="margin-top:6px">Memuat peta…</p>
+          </div>
+          <div class="peta-aksi">
+            <button type="button" class="chip" id="btnSemua">Lihat Semua Wilayah</button>
+            <label class="chip-cek"><input type="checkbox" id="cbLain" checked> Tampilkan RW lain</label>
+          </div>
+        </div>
+
+        <div id="peta" role="region" aria-label="Peta batas wilayah RW"></div>
+        <div class="tetangga" id="tetangga" style="display:none"></div>
+      </div>
+
+      <div class="detail" id="det" style="display:none"></div>
+
+      <h2 class="reveal" style="margin-top:40px">Daftar RW</h2>
+      <p class="note2" style="margin-top:6px">Klik salah satu RW (di daftar atau langsung di peta) untuk memperbesar wilayahnya dan melihat RW yang berbatasan.</p>
       <div class="grid four" id="rw" style="margin-top:20px">
         @foreach ($rw as $item)
           <div class="card rw reveal" data-i="{{ $item['nomor'] }}">
@@ -46,11 +74,6 @@
           </div>
         @endforeach
       </div>
-
-      <div id="peta" role="region" aria-label="Peta batas wilayah RW"></div>
-      <p class="note2" id="infoPeta">Pilih salah satu RW di atas untuk menampilkan garis batas wilayahnya di peta.</p>
-
-      <div class="detail" id="det" style="display:none"></div>
     </div>
   </section>
 @endsection
@@ -60,11 +83,17 @@
 <script>
   (() => {
     const wadah = document.getElementById('peta');
+    const area = document.getElementById('areaPeta');
     const info = document.getElementById('infoPeta');
+    const boxTetangga = document.getElementById('tetangga');
+    const btnSemua = document.getElementById('btnSemua');
+    const cbLain = document.getElementById('cbLain');
+    const panel = document.getElementById('det');
     if (!wadah) return;
 
     if (!window.L) {
       wadah.innerHTML = '<p class="note2" style="padding:24px">Peta tidak dapat dimuat. Periksa koneksi internet Anda.</p>';
+      info.textContent = '';
       return;
     }
 
@@ -72,41 +101,189 @@
     const data = @json($rw->mapWithKeys(fn ($i) => [$i['nomor'] => ['label' => $i['label'], 'titik' => $i['batas']]]));
     const warna = ['#1d4ed8', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#475569'];
     const pusat = [-6.9024, 107.5744]; // sekitar Kelurahan Sukaraja, Cicendo
+    const warnaRw = (n) => warna[(n - 1) % warna.length];
+    const label = (n) => 'RW ' + data[n].label;
+
+    // RW yang garis batasnya sudah digambar admin
+    const bergaris = Object.keys(data).map(Number).filter((n) => data[n].titik && data[n].titik.length >= 3);
+    const belumDigambar = Object.keys(data).length - bergaris.length;
 
     const peta = L.map(wadah, { scrollWheelZoom: false }).setView(pusat, 15);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(peta);
+    const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(peta);
+    const satelit = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
+    L.control.layers({ 'Peta': osm, 'Satelit': satelit }, null, { position: 'topright' }).addTo(peta);
 
-    let garis = null; // garis RW yang sedang tampil
+    // ---- Satu poligon per RW, dibuat sekali lalu ditampilkan/disembunyikan ----
+    const lapisan = {};
+    bergaris.forEach((n) => {
+      const w = warnaRw(n);
+      const l = L.polygon(data[n].titik, { color: w, fillColor: w });
+      l.bindTooltip(label(n), { permanent: true, direction: 'center', className: 'rw-label' });
+      l.on('click', () => {
+        const kartu = document.querySelector('.rw[data-i="' + n + '"]');
+        if (kartu) kartu.click(); else fokus(n);
+      });
+      lapisan[n] = l;
+    });
 
-    function tampilkan(nomor) {
-      if (garis) { garis.remove(); garis = null; }
+    const semuaGrup = L.featureGroup(Object.values(lapisan));
 
-      const d = data[nomor];
-      if (!d) return;
+    // ---- Deteksi RW yang berbatasan (jarak antar garis <= toleransi meter) ----
+    const TOLERANSI = 20;
+    const cacheTetangga = {};
 
-      if (!d.titik || d.titik.length < 3) {
-        info.textContent = 'Garis batas wilayah RW ' + d.label + ' belum digambar oleh admin.';
+    function keMeter(p, lat0, lng0) {
+      return [(p[1] - lng0) * 111320 * Math.cos(lat0 * Math.PI / 180), (p[0] - lat0) * 111320];
+    }
+
+    function jarakKeSegmen(p, a, b) {
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const kuadrat = dx * dx + dy * dy;
+      let t = kuadrat === 0 ? 0 : ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / kuadrat;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+    }
+
+    function adaYangDekat(titikA, titikB, lat0, lng0) {
+      const b = titikB.map((p) => keMeter(p, lat0, lng0));
+      for (const pa of titikA) {
+        const p = keMeter(pa, lat0, lng0);
+        for (let i = 0; i < b.length; i++) {
+          if (jarakKeSegmen(p, b[i], b[(i + 1) % b.length]) <= TOLERANSI) return true;
+        }
+      }
+      return false;
+    }
+
+    function berbatasan(a, b) {
+      const ba = lapisan[a].getBounds(), bb = lapisan[b].getBounds();
+      // saring cepat: kotak pembatas (diperlebar sedikit) harus bersinggungan
+      const d = (TOLERANSI + 5) / 111320; // meter -> derajat
+      const lebar = L.latLngBounds([ba.getSouth() - d, ba.getWest() - d], [ba.getNorth() + d, ba.getEast() + d]);
+      if (!lebar.intersects(bb)) return false;
+
+      const lat0 = ba.getCenter().lat, lng0 = ba.getCenter().lng;
+      return adaYangDekat(data[a].titik, data[b].titik, lat0, lng0) || adaYangDekat(data[b].titik, data[a].titik, lat0, lng0);
+    }
+
+    function tetanggaDari(n) {
+      if (!cacheTetangga[n]) cacheTetangga[n] = bergaris.filter((m) => m !== n && berbatasan(n, m));
+      return cacheTetangga[n];
+    }
+
+    // ---- Tampilan ----
+    let terpilih = null; // nomor RW yang sedang difokuskan, null = tampilan seluruh wilayah
+
+    function gaya(mode) {
+      return {
+        semua: { weight: 3, opacity: 1, fillOpacity: 0.25, dashArray: null },
+        terpilih: { weight: 5, opacity: 1, fillOpacity: 0.3, dashArray: null },
+        tetangga: { weight: 3, opacity: 1, fillOpacity: 0.14, dashArray: '6 6' },
+        lain: { weight: 2, opacity: 0.45, fillOpacity: 0.05, dashArray: '2 6' },
+      }[mode];
+    }
+
+    function gambarUlang() {
+      const tetangga = terpilih === null ? [] : tetanggaDari(terpilih);
+
+      bergaris.forEach((n) => {
+        const l = lapisan[n];
+        const mode = terpilih === null ? 'semua' : n === terpilih ? 'terpilih' : tetangga.includes(n) ? 'tetangga' : 'lain';
+        const tampil = terpilih === null || n === terpilih || cbLain.checked;
+
+        if (tampil && !peta.hasLayer(l)) l.addTo(peta);
+        if (!tampil && peta.hasLayer(l)) l.remove();
+        if (!tampil) return;
+
+        l.setStyle(gaya(mode));
+        if (mode === 'terpilih') l.bringToFront();
+        l.getTooltip()?.getElement()?.classList.toggle('on', mode === 'terpilih');
+      });
+    }
+
+    function tandaiKartu(n) {
+      document.querySelectorAll('.rw').forEach((k) => k.classList.toggle('on', n !== null && Number(k.dataset.i) === n));
+    }
+
+    function tampilkanTetangga(n) {
+      const daftar = tetanggaDari(n);
+      boxTetangga.innerHTML = '';
+      boxTetangga.style.display = 'flex';
+
+      const judul = document.createElement('span');
+      judul.textContent = daftar.length ? label(n) + ' berbatasan dengan:' : label(n) + ' tidak berbatasan langsung dengan RW lain yang sudah digambar.';
+      boxTetangga.appendChild(judul);
+
+      daftar.forEach((m) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.textContent = label(m);
+        b.addEventListener('click', () => {
+          const kartu = document.querySelector('.rw[data-i="' + m + '"]');
+          if (kartu) kartu.click(); else fokus(m);
+        });
+        boxTetangga.appendChild(b);
+      });
+    }
+
+    function lihatSemua(animasi, bersihkanKartu = true) {
+      terpilih = null;
+      cbLain.checked = true;
+      gambarUlang();
+      boxTetangga.style.display = 'none';
+      if (bersihkanKartu) {
+        tandaiKartu(null);
+        panel.style.display = 'none';
+      }
+
+      if (bergaris.length) {
+        const batas = semuaGrup.getBounds().pad(0.08);
+        if (animasi) peta.flyToBounds(batas, { duration: 0.8 }); else peta.fitBounds(batas);
+        info.textContent = 'Menampilkan ' + bergaris.length + ' RW di wilayah Sukaraja'
+          + (belumDigambar ? ' (' + belumDigambar + ' RW belum digambar batasnya)' : '')
+          + '. Klik salah satu wilayah di peta atau pilih RW di daftar untuk melihat letaknya.';
+      } else {
+        peta.setView(pusat, 15);
+        info.textContent = 'Garis batas wilayah RW belum digambar oleh admin.';
+      }
+    }
+
+    function fokus(n) {
+      if (!data[n]) return;
+
+      if (!lapisan[n]) {
+        lihatSemua(true, false); // kartu & panel detail dibiarkan, hanya peta kembali ke semua wilayah
+        info.textContent = 'Garis batas wilayah ' + label(n) + ' belum digambar oleh admin.';
         return;
       }
 
-      const w = warna[(nomor - 1) % warna.length];
-      garis = L.polygon(d.titik, { color: w, weight: 4, fillColor: w, fillOpacity: 0.22 }).addTo(peta);
-      garis.bindTooltip('RW ' + d.label, { permanent: true, direction: 'center', className: 'rw-label' });
-      peta.flyToBounds(garis.getBounds(), { padding: [30, 30], duration: 0.8 });
-      info.textContent = 'Garis batas wilayah RW ' + d.label + '.';
+      terpilih = n;
+      gambarUlang();
+      tandaiKartu(n);
+      tampilkanTetangga(n);
+      peta.flyToBounds(lapisan[n].getBounds().pad(0.4), { duration: 0.8, maxZoom: 18 });
+      info.textContent = 'Menampilkan ' + label(n) + '. RW lain tetap terlihat agar letak dan perbatasannya jelas.';
     }
 
+    // ---- Interaksi ----
     document.querySelectorAll('.rw').forEach((kartu) => {
       kartu.addEventListener('click', () => {
-        tampilkan(kartu.dataset.i);
+        fokus(Number(kartu.dataset.i));
 
-        // Bila peta belum terlihat di layar, gulir ke peta.
-        const r = wadah.getBoundingClientRect();
-        if (r.top < 70 || r.bottom > window.innerHeight) {
-          wadah.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // Naik ke peta bila bagian atasnya belum terlihat di layar.
+        const r = area.getBoundingClientRect();
+        if (r.top < 70 || r.top > window.innerHeight * 0.6) {
+          area.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       });
     });
+
+    btnSemua.addEventListener('click', () => lihatSemua(true));
+    cbLain.addEventListener('change', gambarUlang);
+
+    // Awal: tampilkan seluruh wilayah Sukaraja lebih dulu.
+    lihatSemua(false);
   })();
 </script>
 @endpush
