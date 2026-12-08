@@ -37,7 +37,9 @@
               <ul class="facts">
                 <li><span>Ketua RW</span>{{ $item['ketua'] }}</li>
                 <li><span>Jumlah RT</span>{{ $item['jumlah_rt'] }}</li>
+                <li><span>Jumlah KK</span>{{ $item['jumlah_kk'] }}</li>
                 <li><span>Jumlah Penduduk</span>{{ $item['jumlah_penduduk'] }}</li>
+                <li><span>Penduduk Tidak Tetap</span>{{ $item['tidak_tetap'] }}</li>
                 <li><span>Kontak</span>{{ $item['kontak'] }}</li>
               </ul>
             </template>

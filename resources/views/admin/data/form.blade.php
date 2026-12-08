@@ -39,7 +39,60 @@
         </div>
       </div>
 
-      <p class="hint" style="margin-bottom:12px">Total penduduk dihitung otomatis dari laki-laki + perempuan.</p>
+      <p class="hint" style="margin-bottom:12px">Total penduduk dihitung otomatis dari laki-laki + perempuan. Jumlah RT dihitung dari data RT di menu Pengurus.</p>
+
+      <h3 style="margin:18px 0 10px">Jumlah Menurut Agama</h3>
+      <div class="grid3">
+        <div class="field">
+          <label for="islam">Islam</label>
+          <input type="number" id="islam" name="islam" value="{{ old('islam', $item->islam) }}" min="0" required>
+          @error('islam')<div class="error">{{ $message }}</div>@enderror
+        </div>
+        <div class="field">
+          <label for="kristen">Kristen</label>
+          <input type="number" id="kristen" name="kristen" value="{{ old('kristen', $item->kristen) }}" min="0" required>
+          @error('kristen')<div class="error">{{ $message }}</div>@enderror
+        </div>
+        <div class="field">
+          <label for="katolik">Katolik</label>
+          <input type="number" id="katolik" name="katolik" value="{{ old('katolik', $item->katolik) }}" min="0" required>
+          @error('katolik')<div class="error">{{ $message }}</div>@enderror
+        </div>
+        <div class="field">
+          <label for="hindu">Hindu</label>
+          <input type="number" id="hindu" name="hindu" value="{{ old('hindu', $item->hindu) }}" min="0" required>
+          @error('hindu')<div class="error">{{ $message }}</div>@enderror
+        </div>
+        <div class="field">
+          <label for="budha">Budha</label>
+          <input type="number" id="budha" name="budha" value="{{ old('budha', $item->budha) }}" min="0" required>
+          @error('budha')<div class="error">{{ $message }}</div>@enderror
+        </div>
+        <div class="field">
+          <label for="kepercayaan">Kepercayaan</label>
+          <input type="number" id="kepercayaan" name="kepercayaan" value="{{ old('kepercayaan', $item->kepercayaan) }}" min="0" required>
+          @error('kepercayaan')<div class="error">{{ $message }}</div>@enderror
+        </div>
+        <div class="field">
+          <label for="konghucu">Konghucu</label>
+          <input type="number" id="konghucu" name="konghucu" value="{{ old('konghucu', $item->konghucu) }}" min="0" required>
+          @error('konghucu')<div class="error">{{ $message }}</div>@enderror
+        </div>
+      </div>
+
+      <h3 style="margin:18px 0 10px">Penduduk Tidak Tetap</h3>
+      <div class="grid3">
+        <div class="field">
+          <label for="tidak_tetap_laki_laki">Laki-laki</label>
+          <input type="number" id="tidak_tetap_laki_laki" name="tidak_tetap_laki_laki" value="{{ old('tidak_tetap_laki_laki', $item->tidak_tetap_laki_laki) }}" min="0" required>
+          @error('tidak_tetap_laki_laki')<div class="error">{{ $message }}</div>@enderror
+        </div>
+        <div class="field">
+          <label for="tidak_tetap_perempuan">Perempuan</label>
+          <input type="number" id="tidak_tetap_perempuan" name="tidak_tetap_perempuan" value="{{ old('tidak_tetap_perempuan', $item->tidak_tetap_perempuan) }}" min="0" required>
+          @error('tidak_tetap_perempuan')<div class="error">{{ $message }}</div>@enderror
+        </div>
+      </div>
 
       <div class="field">
         <label>Batas Wilayah di Peta</label>

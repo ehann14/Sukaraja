@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['nomor', 'laki_laki', 'perempuan', 'kk', 'nama_ketua', 'kontak', 'foto', 'batas_wilayah'])]
+#[Fillable([
+    'nomor', 'laki_laki', 'perempuan', 'kk', 'nama_ketua', 'kontak', 'foto', 'batas_wilayah',
+    'islam', 'kristen', 'katolik', 'hindu', 'budha', 'kepercayaan', 'konghucu',
+    'tidak_tetap_laki_laki', 'tidak_tetap_perempuan',
+])]
 class Rw extends Model
 {
     protected $table = 'rws';
@@ -19,6 +23,15 @@ class Rw extends Model
             'laki_laki' => 'integer',
             'perempuan' => 'integer',
             'kk' => 'integer',
+            'islam' => 'integer',
+            'kristen' => 'integer',
+            'katolik' => 'integer',
+            'hindu' => 'integer',
+            'budha' => 'integer',
+            'kepercayaan' => 'integer',
+            'konghucu' => 'integer',
+            'tidak_tetap_laki_laki' => 'integer',
+            'tidak_tetap_perempuan' => 'integer',
             // Daftar titik batas wilayah: [[lat, lng], [lat, lng], ...]
             'batas_wilayah' => 'array',
         ];
@@ -41,6 +54,17 @@ class Rw extends Model
     public function getTotalAttribute(): int
     {
         return $this->laki_laki + $this->perempuan;
+    }
+
+    public function getTotalAgamaAttribute(): int
+    {
+        return $this->islam + $this->kristen + $this->katolik + $this->hindu
+            + $this->budha + $this->kepercayaan + $this->konghucu;
+    }
+
+    public function getTidakTetapAttribute(): int
+    {
+        return $this->tidak_tetap_laki_laki + $this->tidak_tetap_perempuan;
     }
 
     public function getFotoUrlAttribute(): ?string

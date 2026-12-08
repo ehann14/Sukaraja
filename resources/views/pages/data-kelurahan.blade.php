@@ -15,6 +15,10 @@
 .orang .nama.kosong,.orang .kontak.kosong{color:var(--muted);font-weight:400;font-size:.9rem}
 .orang .kontak{font-size:.9rem;color:var(--muted)}
 .orang a.kontak:hover{color:var(--primary)}
+.rekap-rw h3{margin-bottom:10px;color:var(--primary-dark)}
+.facts li.panjang{flex-direction:column;gap:4px}
+.grid.three{grid-template-columns:repeat(3,1fr);margin-top:0}
+@media(max-width:900px){.grid.three{grid-template-columns:1fr}}
 </style>
 @endpush
 
@@ -23,7 +27,7 @@
     <div class="container">
       <span class="eyebrow">Data Kelurahan</span>
       <h1>Statistik &amp; Data Wilayah</h1>
-      <p>Ringkasan data kependudukan Kelurahan Sukaraja per RW.</p>
+      <p>Rekap Data Kependudukan Kelurahan Sukaraja{{ $periode ? ' · Periode: '.$periode : '' }}</p>
     </div>
   </section>
 
@@ -35,34 +39,63 @@
         @endforeach
       </div>
 
-      <h2 style="margin:48px 0 20px" class="reveal">Penduduk per RW</h2>
-      <div class="tbl reveal">
-        <table>
-          <thead>
-            <tr><th>RW</th><th>Laki-laki</th><th>Perempuan</th><th>Jumlah KK</th><th>Total</th></tr>
-          </thead>
-          <tbody id="rows">
-            @foreach ($rw as $baris)
-              <tr>
-                <td>RW {{ $baris['label'] }}</td>
-                <td>{{ number_format($baris['laki_laki'], 0, ',', '.') }}</td>
-                <td>{{ number_format($baris['perempuan'], 0, ',', '.') }}</td>
-                <td>{{ number_format($baris['kk'], 0, ',', '.') }}</td>
-                <td>{{ number_format($baris['total'], 0, ',', '.') }}</td>
-              </tr>
-            @endforeach
-          </tbody>
-          <tfoot id="foot">
-            <tr>
-              <td>Total</td>
-              <td>{{ number_format($jumlah['laki_laki'], 0, ',', '.') }}</td>
-              <td>{{ number_format($jumlah['perempuan'], 0, ',', '.') }}</td>
-              <td>{{ number_format($jumlah['kk'], 0, ',', '.') }}</td>
-              <td>{{ number_format($jumlah['total'], 0, ',', '.') }}</td>
-            </tr>
-          </tfoot>
-        </table>
+      <h2 style="margin:48px 0 20px" class="reveal">Rekap per RW</h2>
+      <div class="grid two" id="rows" style="margin-top:0">
+        @forelse ($rw as $baris)
+          <div class="card reveal rekap-rw">
+            <h3>RW {{ $baris['label'] }}</h3>
+            <ul class="facts">
+              <li><span>Jumlah RT</span>{{ $baris['jumlah_rt'] }}</li>
+              <li><span>Jumlah KK</span>{{ $baris['kk'] }}</li>
+              <li><span>Jumlah penduduk</span>{{ $baris['penduduk'] }}</li>
+              <li class="panjang"><span>Agama</span>{{ $baris['agama'] }}</li>
+              <li><span>Penduduk tidak tetap</span>{{ $baris['tidak_tetap'] }}</li>
+            </ul>
+          </div>
+        @empty
+          <p class="sub">Data RW belum tersedia.</p>
+        @endforelse
       </div>
+
+      <h2 style="margin:48px 0 20px" class="reveal">Total Keseluruhan</h2>
+      <div class="grid three rekap-total">
+        <div class="card reveal">
+          <h3>Total Keseluruhan</h3>
+          <ul class="facts">
+            <li><span>Jumlah RT</span>{{ $total['rt'] }}</li>
+            <li><span>Jumlah RW</span>{{ $total['rw'] }}</li>
+            <li><span>Jumlah KK</span>{{ $total['kk'] }}</li>
+            @if ($total['wni'] !== null)
+              <li><span>WNI</span>{{ $total['wni'] }}</li>
+              <li><span>WNA</span>{{ $total['wna'] }}</li>
+            @endif
+            <li><span>Jumlah penduduk</span>{{ $total['penduduk'] }} jiwa</li>
+            <li><span>Laki-laki</span>{{ $total['laki_laki'] }}</li>
+            <li><span>Perempuan</span>{{ $total['perempuan'] }}</li>
+          </ul>
+        </div>
+        <div class="card reveal">
+          <h3>Jumlah Menurut Agama</h3>
+          <ul class="facts">
+            @foreach ($total['agama'] as $agama)
+              <li><span>{{ $agama['label'] }}</span>{{ $agama['nilai'] }}</li>
+            @endforeach
+            <li><span><b>Total</b></span><b>{{ $total['agama_total'] }}</b></li>
+          </ul>
+        </div>
+        <div class="card reveal">
+          <h3>Penduduk Tidak Tetap</h3>
+          <ul class="facts">
+            <li><span>Laki-laki</span>{{ $total['tidak_tetap_laki_laki'] }}</li>
+            <li><span>Perempuan</span>{{ $total['tidak_tetap_perempuan'] }}</li>
+            <li><span><b>Total</b></span><b>{{ $total['tidak_tetap'] }}</b></li>
+          </ul>
+        </div>
+      </div>
+
+      @if ($sumber)
+        <p class="sub" style="margin-top:16px">Sumber: {{ $sumber }}</p>
+      @endif
 
       <h2 style="margin:48px 0 20px" class="reveal">Komposisi Penduduk</h2>
       <div id="bars" style="max-width:640px">

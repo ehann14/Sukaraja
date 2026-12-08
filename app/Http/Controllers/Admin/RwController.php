@@ -12,9 +12,16 @@ use Illuminate\Validation\ValidationException;
 
 class RwController extends Controller
 {
+    /** Kolom angka rekap kependudukan per RW. */
+    private const ANGKA = [
+        'laki_laki', 'perempuan', 'kk',
+        'islam', 'kristen', 'katolik', 'hindu', 'budha', 'kepercayaan', 'konghucu',
+        'tidak_tetap_laki_laki', 'tidak_tetap_perempuan',
+    ];
+
     public function index(): View
     {
-        $rw = Rw::orderBy('nomor')->get();
+        $rw = Rw::withCount('rts')->orderBy('nomor')->get();
 
         return view('admin.data.index', [
             'rw' => $rw,
@@ -22,6 +29,8 @@ class RwController extends Controller
                 'laki_laki' => $rw->sum('laki_laki'),
                 'perempuan' => $rw->sum('perempuan'),
                 'kk' => $rw->sum('kk'),
+                'rt' => $rw->sum('rts_count'),
+                'tidak_tetap' => $rw->sum('tidak_tetap_laki_laki') + $rw->sum('tidak_tetap_perempuan'),
             ],
         ]);
     }
@@ -29,7 +38,7 @@ class RwController extends Controller
     public function create(): View
     {
         return view('admin.data.form', [
-            'item' => new Rw(['laki_laki' => 0, 'perempuan' => 0, 'kk' => 0]),
+            'item' => new Rw(array_fill_keys(self::ANGKA, 0)),
             'lainnya' => $this->batasRwLain(null),
         ]);
     }
@@ -66,13 +75,16 @@ class RwController extends Controller
     /** @return array<string, mixed> */
     private function validasi(Request $request, ?Rw $rw = null): array
     {
-        $data = $request->validate([
+        $aturan = [
             'nomor' => ['required', 'integer', 'min:1', 'max:99', Rule::unique('rws', 'nomor')->ignore($rw?->id)],
-            'laki_laki' => ['required', 'integer', 'min:0', 'max:9999999'],
-            'perempuan' => ['required', 'integer', 'min:0', 'max:9999999'],
-            'kk' => ['required', 'integer', 'min:0', 'max:9999999'],
             'batas_wilayah' => ['nullable', 'string', 'max:500000'],
-        ]);
+        ];
+
+        foreach (self::ANGKA as $kolom) {
+            $aturan[$kolom] = ['required', 'integer', 'min:0', 'max:9999999'];
+        }
+
+        $data = $request->validate($aturan);
 
         $data['batas_wilayah'] = $this->normalisasiBatas($data['batas_wilayah'] ?? null);
 
