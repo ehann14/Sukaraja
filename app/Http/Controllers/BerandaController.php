@@ -29,9 +29,7 @@ class BerandaController extends Controller
                 ['label' => 'Ekonomi', 'nilai' => 0],
                 ['label' => 'Pembangunan', 'nilai' => 0],
             ],
-            'pimpinan' => $perangkat->get(1, collect()),
-            'sekretariat' => $perangkat->get(2, collect()),
-            'kepalaSeksi' => $perangkat->get(3, collect()),
+            'perangkat' => $perangkat,
         ]);
     }
 }

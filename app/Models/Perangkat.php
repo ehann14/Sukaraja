@@ -15,17 +15,19 @@ class Perangkat extends Model
     /** Posisi jabatan di bagan struktur organisasi. */
     public const TINGKAT = [
         1 => 'Lurah (puncak bagan)',
-        2 => 'Sekretaris (di bawah Lurah)',
+        2 => 'Sekretaris Lurah (di bawah Lurah)',
         3 => 'Kepala Seksi (baris di bawah Sekretaris)',
-        4 => 'Staf (pelaksana, tampil di halaman Tentang)',
+        4 => 'Staf Pelaksana (di bawah Kepala Seksi, urutan sama dengan seksinya)',
+        5 => 'Bendahara (di samping Sekretaris)',
     ];
 
-    /** Label singkat & judul kelompok per tingkat. */
+    /** Label singkat per tingkat. */
     public const LABEL = [
         1 => 'Lurah',
         2 => 'Sekretaris',
         3 => 'Kepala Seksi',
-        4 => 'Staf',
+        4 => 'Staf Pelaksana',
+        5 => 'Bendahara',
     ];
 
     protected function casts(): array

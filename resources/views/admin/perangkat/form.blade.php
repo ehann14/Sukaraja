@@ -17,7 +17,7 @@
 
       <div class="field">
         <label for="jabatan">Nama Jabatan</label>
-        <input type="text" id="jabatan" name="jabatan" value="{{ old('jabatan', $item->jabatan) }}" maxlength="100" required placeholder="Contoh: Kasi Pemerintahan">
+        <input type="text" id="jabatan" name="jabatan" value="{{ old('jabatan', $item->jabatan) }}" maxlength="100" required placeholder="Contoh: Kasie Pemerintahan">
         @error('jabatan')<div class="error">{{ $message }}</div>@enderror
       </div>
 

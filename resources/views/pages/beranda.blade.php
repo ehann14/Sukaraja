@@ -30,30 +30,8 @@
     <div class="container">
       <span class="eyebrow">Struktur Pegawai</span>
       <h2>Kenali perangkat kelurahan yang melayani Anda.</h2>
-      <p class="sub">Struktur organisasi Kelurahan Sukaraja, mulai dari Lurah, Sekretaris, Kepala Seksi, hingga staf pelaksana (selengkapnya di halaman Tentang).</p>
-      <div class="org-tree">
-        @if ($pimpinan->isNotEmpty())
-          <div class="org-level">
-            @foreach ($pimpinan as $p)
-              <div class="org-item">@include('pages.partials.kartu-perangkat', ['p' => $p])</div>
-            @endforeach
-          </div>
-        @endif
-        @if ($sekretariat->isNotEmpty())
-          <div class="org-level">
-            @foreach ($sekretariat as $p)
-              <div class="org-item">@include('pages.partials.kartu-perangkat', ['p' => $p])</div>
-            @endforeach
-          </div>
-        @endif
-        @if ($kepalaSeksi->isNotEmpty())
-          <div class="org-level branch">
-            @foreach ($kepalaSeksi as $p)
-              <div class="org-item">@include('pages.partials.kartu-perangkat', ['p' => $p])</div>
-            @endforeach
-          </div>
-        @endif
-      </div>
+      <p class="sub">Struktur organisasi Kelurahan Sukaraja, mulai dari Lurah, Sekretaris, Bendahara, Kepala Seksi, hingga staf pelaksana (selengkapnya di halaman Tentang).</p>
+      @include('pages.partials.bagan-organisasi', ['perangkat' => $perangkat])
       <div class="center"><a href="{{ route('tentang') }}" class="btn btn-primary">Lihat Profil Lengkap</a></div>
     </div>
   </section>

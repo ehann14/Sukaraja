@@ -8,5 +8,9 @@
     @endif
   </div>
   <h3>{{ $p->jabatan }}</h3>
-  <p>{{ $p->nama ?: 'Belum diisi' }}</p>
-</article>
+  @if ($p->nama)
+    <p class="org-nama">{{ $p->nama }}</p>
+  @else
+    <p class="org-nama">Belum diisi</p>
+  @endif
+</article>  

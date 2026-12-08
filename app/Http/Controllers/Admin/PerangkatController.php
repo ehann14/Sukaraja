@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * CRUD struktur organisasi kelurahan:
- * Lurah, Sekretaris, Kepala Seksi, dan Staf (nama, kontak, foto).
+ * Lurah, Sekretaris, Bendahara, Kepala Seksi, dan Staf (nama, kontak, foto).
  */
 class PerangkatController extends Controller
 {
