@@ -44,7 +44,6 @@
         @endforelse
       </div>
 
-      <p class="note2">Persyaratan adalah contoh umum. Sesuaikan dengan ketentuan resmi.</p>
     </div>
   </section>
 @endsection
