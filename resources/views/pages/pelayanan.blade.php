@@ -86,10 +86,6 @@
       <div class="svc-info">
         <p id="hasilInfo" role="status" aria-live="polite">Menampilkan <b id="jmlTampil">{{ $jmlCocok ? ($mulai + 1).'–'.min($mulai + $perHalaman, $jmlCocok) : 0 }}</b> dari <span id="jmlCocok">{{ $jmlCocok }}</span> layanan</p>
         <div class="svc-info-act">
-          <button type="button" class="link-btn" id="bukaSemua">Buka semua</button>
-          <span aria-hidden="true">·</span>
-          <button type="button" class="link-btn" id="tutupSemua">Tutup semua</button>
-          <span aria-hidden="true">·</span>
           <button type="button" class="link-btn" id="resetFilter" hidden>Reset filter</button>
         </div>
       </div>
@@ -128,7 +124,7 @@
               <span class="tag soft">{{ count($item['persyaratan']) }} persyaratan</span>
             </div>
 
-            <button type="button" class="svc-toggle" data-aksi="toggle" aria-expanded="false" aria-controls="detail-{{ $item['slug'] }}">
+            <button type="button" class="svc-toggle" data-aksi="buka" aria-haspopup="dialog">
               <span data-label>Lihat persyaratan</span><i class="chev" aria-hidden="true"></i>
             </button>
 
@@ -211,6 +207,21 @@
       </div>
     </div>
   </section>
+
+  {{-- ===== Popup persyaratan ===== --}}
+  <div class="svc-modal" id="modal" hidden>
+    <div class="svc-modal-bg" data-tutup></div>
+    <div class="svc-modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalJudul" tabindex="-1">
+      <button type="button" class="svc-modal-x" data-tutup aria-label="Tutup">&times;</button>
+      <div class="svc-modal-head">
+        <h3 id="modalJudul"></h3>
+        <p class="meta" id="modalMeta"></p>
+      </div>
+      <p class="desc" id="modalDesc"></p>
+      <div class="svc-tags" id="modalTags"></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 @endsection

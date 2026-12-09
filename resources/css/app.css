@@ -334,20 +334,35 @@ th,td{padding:12px 16px;text-align:left;font-size:.93rem}th{background:#eff6ff;c
 .svc-fav.pop{animation:favPop .4s}
 @keyframes favPop{50%{transform:scale(1.45) rotate(15deg)}}
 .svc-card p.desc{flex:none;margin:14px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.svc-card.open p.desc{-webkit-line-clamp:unset;display:block}
 .svc-tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
 .svc-tags .tag{margin:0}
 .tag.soft{background:#f1f5f9;color:#475569}
 .tag.paid{background:#fee2e2;color:#b91c1c}
 .svc-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 14px;border:1px dashed #93c5fd;border-radius:12px;background:#f8fbff;color:var(--primary);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;transition:.2s}
 .svc-toggle:hover{background:#eff6ff;border-style:solid}
-.svc-toggle .chev{width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-3px 4px 0 0;transition:transform .3s}
-.svc-card.open .svc-toggle .chev{transform:rotate(-135deg);margin-top:3px}
+.svc-toggle .chev{width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 4px 0 0;transition:transform .3s}
+.svc-toggle:hover .chev{transform:rotate(-45deg) translate(2px,2px)}
 
 /* Panel detail (animasi tinggi halus) */
-.svc-detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
-.svc-card.open .svc-detail{grid-template-rows:1fr}
-.svc-detail-in{overflow:hidden;min-height:0}
+.svc-card>.svc-detail{display:none}
+.svc-detail-in{min-height:0}
+
+/* Popup persyaratan */
+.svc-modal{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:20px}
+.svc-modal[hidden]{display:none}
+.svc-modal-bg{position:absolute;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);animation:mdFade .2s both}
+.svc-modal-panel{position:relative;width:100%;max-width:560px;max-height:min(88vh,780px);overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:20px;padding:26px;box-shadow:0 30px 70px rgba(15,23,42,.4);outline:0;animation:mdIn .28s cubic-bezier(.2,.8,.2,1) both}
+.svc-modal-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:#e2e8f0;color:#334155;font-size:1.4rem;line-height:1;cursor:pointer;transition:background .2s}
+.svc-modal-x:hover{background:#cbd5e1}
+.svc-modal-x:focus-visible{outline:3px solid #bfdbfe}
+.svc-modal-head{padding-right:44px}
+.svc-modal-head h3{margin:0;font-size:1.2rem;line-height:1.35}
+.svc-modal-head .meta{margin:4px 0 0}
+.svc-modal .desc{margin:14px 0 0;color:var(--muted)}
+.svc-modal .svc-tags{margin:14px 0 0}
+.svc-modal .svc-progress{margin-top:18px}
+@keyframes mdFade{from{opacity:0}to{opacity:1}}
+@keyframes mdIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
 .svc-progress{margin-top:16px}
 .svc-progress-row{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;margin-bottom:6px}
 .svc-progress-row span{color:var(--muted)}
@@ -425,6 +440,8 @@ th,td{padding:12px 16px;text-align:left;font-size:.93rem}th{background:#eff6ff;c
   .svc-grid{grid-template-columns:1fr}
   .svc-toolbar{position:static;padding-top:0}
   .svc-info{scroll-margin-top:16px}
+  .svc-modal{padding:0;place-items:end center}
+  .svc-modal-panel{max-width:none;max-height:92vh;border-radius:20px 20px 0 0;padding:22px 18px}
   .pg-nav span{display:none}
   .pg-btn{min-width:36px;height:36px;padding:0 10px}
   .svc-search{max-width:none;flex-basis:100%}
@@ -439,11 +456,10 @@ th,td{padding:12px 16px;text-align:left;font-size:.93rem}th{background:#eff6ff;c
 
 /* Cetak satu layanan */
 @media print{
-  header,footer,.wa,.page-hero,.svc-toolbar,.svc-tabs,.svc-info,.svc-flow,.toast,.svc-actions,.svc-fav,.svc-toggle{display:none!important}
-  body[data-cetak] .svc-card:not(.cetak){display:none!important}
-  .svc-card{box-shadow:none!important;border:1px solid #999;break-inside:avoid}
-  .svc-card.cetak .svc-detail{grid-template-rows:1fr}
-  .svc-card.cetak p.desc{-webkit-line-clamp:unset;display:block}
+  header,footer,.wa,.page-hero,.svc-toolbar,.svc-tabs,.svc-info,.svc-flow,.toast,.svc-actions,.svc-grid,.svc-pager,.svc-modal-x,.svc-modal-bg{display:none!important}
+  .svc-modal{position:static!important;display:block!important;padding:0}
+  .svc-modal[hidden]{display:none!important}
+  .svc-modal-panel{position:static;max-width:none;max-height:none;overflow:visible;box-shadow:none;border:1px solid #999;animation:none}
 }
 /* Bagan struktur organisasi (Beranda & Tentang) */
 .bagan{margin-top:36px}

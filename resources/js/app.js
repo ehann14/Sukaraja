@@ -441,7 +441,7 @@ function pelayananInteraktif() {
     });
     // Tekan "/" di mana saja untuk langsung mencari.
     document.addEventListener('keydown', (e) => {
-        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (modalKartu || e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
         if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
         e.preventDefault();
         inputCari.focus();
@@ -474,15 +474,65 @@ function pelayananInteraktif() {
     tombolReset.addEventListener('click', resetSemua);
     $('[data-aksi="reset-semua"]', kosong).addEventListener('click', resetSemua);
 
-    /* ----- Buka / tutup kartu ----- */
-    function atur(k, buka) {
-        k.classList.toggle('open', buka);
-        const tombol = $('.svc-toggle', k);
-        tombol.setAttribute('aria-expanded', String(buka));
-        $('[data-label]', tombol).textContent = buka ? 'Sembunyikan persyaratan' : 'Lihat persyaratan';
+    /* ----- Popup persyaratan ----- */
+    kartu.forEach((k) => {
+        k._detail = $('.svc-detail', k); // dipindah ke popup saat dibuka, dikembalikan saat ditutup
+    });
+    const modal = $('#modal');
+    const panel = $('.svc-modal-panel', modal);
+    const modalBody = $('#modalBody');
+    let modalKartu = null;
+    let pemicu = null;
+
+    function bukaModal(k, dari = null) {
+        if (modalKartu) tutupModal(false);
+        modalKartu = k;
+        pemicu = dari || document.activeElement;
+        $('#modalJudul').textContent = k.dataset.nama;
+        $('#modalMeta').textContent = k.dataset.kategori;
+        $('#modalDesc').textContent = $('.desc', k).textContent;
+        $('#modalTags').innerHTML = $('.svc-tags', k).innerHTML;
+        modalBody.append(k._detail);
+        const lebarScroll = window.innerWidth - document.documentElement.clientWidth;
+        document.body.style.overflow = 'hidden';
+        if (lebarScroll > 0) document.body.style.paddingRight = `${lebarScroll}px`;
+        modal.hidden = false;
+        panel.scrollTop = 0;
+        panel.focus({ preventScroll: true });
     }
-    $('#bukaSemua').addEventListener('click', () => kartu.filter((k) => !k.hidden).forEach((k) => atur(k, true)));
-    $('#tutupSemua').addEventListener('click', () => kartu.forEach((k) => atur(k, false)));
+
+    function tutupModal(pulihFokus = true) {
+        if (!modalKartu) return;
+        modalKartu.append(modalKartu._detail);
+        modalKartu = null;
+        modal.hidden = true;
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        if (pulihFokus && pemicu && document.contains(pemicu)) pemicu.focus({ preventScroll: true });
+    }
+
+    modal.addEventListener('click', (e) => {
+        if (e.target.closest('[data-tutup]')) tutupModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (!modalKartu) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            tutupModal();
+        } else if (e.key === 'Tab') {
+            const fokus = $$('a[href], button:not([disabled]), input:not([disabled])', panel);
+            if (!fokus.length) return;
+            const awal = fokus[0];
+            const akhir = fokus[fokus.length - 1];
+            if (e.shiftKey && (document.activeElement === awal || document.activeElement === panel)) {
+                e.preventDefault();
+                akhir.focus();
+            } else if (!e.shiftKey && document.activeElement === akhir) {
+                e.preventDefault();
+                awal.focus();
+            }
+        }
+    });
 
     /* ----- Favorit ----- */
     const jmlFav = $('#jmlFav');
@@ -498,45 +548,49 @@ function pelayananInteraktif() {
 
     /* ----- Checklist berkas ----- */
     function segarkanProgres(k) {
-        const kotak = $$('input[data-syarat]', k);
+        const d = k._detail;
+        const kotak = $$('input[data-syarat]', d);
         const selesai = kotak.filter((c) => c.checked).length;
         const total = kotak.length;
-        $('[data-progres-bar]', k).style.width = `${total ? (selesai / total) * 100 : 0}%`;
-        $('[data-progres-teks]', k).textContent = `${selesai} dari ${total} siap`;
-        $('[data-siap]', k).hidden = !(total > 0 && selesai === total);
+        $('[data-progres-bar]', d).style.width = `${total ? (selesai / total) * 100 : 0}%`;
+        $('[data-progres-teks]', d).textContent = `${selesai} dari ${total} siap`;
+        $('[data-siap]', d).hidden = !(total > 0 && selesai === total);
     }
     kartu.forEach((k) => {
         const tersimpan = simpan.baca(kunciCek(k.dataset.slug), []);
-        $$('input[data-syarat]', k).forEach((c) => {
+        $$('input[data-syarat]', k._detail).forEach((c) => {
             c.checked = tersimpan.includes(Number(c.dataset.syarat));
         });
         segarkanProgres(k);
     });
 
-    daftar.addEventListener('change', (e) => {
+    const saatCentang = (e) => {
         const c = e.target.closest('input[data-syarat]');
         if (!c) return;
-        const k = c.closest('.svc-card');
-        const terpilih = $$('input[data-syarat]', k).filter((x) => x.checked).map((x) => Number(x.dataset.syarat));
+        const k = c.closest('.svc-card') || modalKartu;
+        if (!k) return;
+        const terpilih = $$('input[data-syarat]', k._detail).filter((x) => x.checked).map((x) => Number(x.dataset.syarat));
         simpan.tulis(kunciCek(k.dataset.slug), terpilih);
         segarkanProgres(k);
-    });
+    };
+    daftar.addEventListener('change', saatCentang);
+    modal.addEventListener('change', saatCentang);
 
     /* ----- Aksi pada kartu (delegasi klik) ----- */
     const teksLayanan = (k) => {
-        const syarat = $$('.svc-check .txt', k).map((s, i) => `${i + 1}. ${s.textContent.trim()}`).join('\n');
+        const syarat = $$('.svc-check .txt', k._detail).map((s, i) => `${i + 1}. ${s.textContent.trim()}`).join('\n');
         return `*${k.dataset.nama}*\nKategori: ${k.dataset.kategori}\nEstimasi: ${k.dataset.estimasi}\nBiaya: ${k.dataset.biaya}\n\nPersyaratan:\n${syarat}\n\nInfo lengkap: ${location.origin}${location.pathname}#${k.id}`;
     };
 
-    daftar.addEventListener('click', async (e) => {
+    const tangani = async (e) => {
         const aksi = e.target.closest('[data-aksi]');
         if (!aksi) return;
-        const k = aksi.closest('.svc-card');
+        const k = aksi.closest('.svc-card') || modalKartu;
         if (!k) return;
 
         switch (aksi.dataset.aksi) {
-            case 'toggle':
-                atur(k, !k.classList.contains('open'));
+            case 'buka':
+                bukaModal(k, aksi);
                 break;
             case 'fav': {
                 const slug = k.dataset.slug;
@@ -568,23 +622,18 @@ function pelayananInteraktif() {
                 break;
             }
             case 'cetak':
-                atur(k, true);
-                k.classList.add('cetak');
-                document.body.dataset.cetak = k.id;
-                setTimeout(() => {
-                    window.print();
-                    k.classList.remove('cetak');
-                    delete document.body.dataset.cetak;
-                }, 450);
+                setTimeout(() => window.print(), 150);
                 break;
             case 'reset-centang':
-                $$('input[data-syarat]', k).forEach((c) => (c.checked = false));
+                $$('input[data-syarat]', k._detail).forEach((c) => (c.checked = false));
                 simpan.tulis(kunciCek(k.dataset.slug), []);
                 segarkanProgres(k);
                 toast('Centang dikosongkan');
                 break;
         }
-    });
+    };
+    daftar.addEventListener('click', tangani);
+    modal.addEventListener('click', tangani);
 
     /* ----- Bayangan toolbar saat menempel di atas ----- */
     if (toolbar) {
@@ -606,9 +655,9 @@ function pelayananInteraktif() {
                 perbarui({ animasi: false, tetapHal: true });
             }
         }
-        atur(k, true);
         k.classList.add('hl');
         setTimeout(() => k.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+        setTimeout(() => bukaModal(k), 700);
         setTimeout(() => k.classList.remove('hl'), 3500);
     }
     window.addEventListener('hashchange', sorotHash);
