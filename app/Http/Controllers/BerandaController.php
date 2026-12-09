@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Layanan;
 use App\Models\Perangkat;
+use App\Models\Sambutan;
 use Illuminate\Contracts\View\View;
 
 class BerandaController extends Controller
@@ -31,7 +32,12 @@ class BerandaController extends Controller
     {
         $perangkat = Perangkat::urut()->get()->groupBy('tingkat');
 
+        // Sambutan Lurah dikelola dari admin (menu "Sambutan Lurah"). Aman bila tabel belum dimigrasi.
+        $sambutan = rescue(fn () => Sambutan::tunggal(), null, false);
+
         return view('pages.beranda', [
+            'sambutan' => $sambutan?->aktif ? $sambutan : null,
+            'lurah' => $perangkat->get(1)?->first(),
             'layananUtama' => $this->layananUtama(),
             'statistik' => [
                 ['label' => 'Penduduk', 'nilai' => 0],

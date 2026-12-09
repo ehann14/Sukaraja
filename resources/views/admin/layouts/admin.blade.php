@@ -17,6 +17,8 @@
     ['admin.peta.index', 'admin.peta.*', 'Peta Wilayah RW', 'M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12a2 2 0 100-4 2 2 0 000 4z'],
     ['admin.pengurus.index', 'admin.pengurus.*', 'Pengurus RT/RW', 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 4a4 4 0 010 7M18 15a6 6 0 014 6'],
     ['admin.perangkat.index', 'admin.perangkat.*', 'Struktur Organisasi', 'M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4'],
+    ['admin.sambutan.edit', 'admin.sambutan.*', 'Sambutan Lurah', 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2zM8 9h8M8 13h5'],
+    ['admin.tautan.index', 'admin.tautan.*', 'Tautan & Kanal', 'M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7'],
   ];
 @endphp
 <aside class="side">

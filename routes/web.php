@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\PengurusController;
 use App\Http\Controllers\Admin\PetaController;
 use App\Http\Controllers\Admin\PerangkatController;
 use App\Http\Controllers\Admin\RwController as AdminRwController;
+use App\Http\Controllers\Admin\SambutanController;
+use App\Http\Controllers\Admin\TautanController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\DataKelurahanController;
 use App\Http\Controllers\InformasiController;
@@ -47,6 +49,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Struktur organisasi kelurahan (Lurah, Sekretaris, Kasi, Staf)
         Route::resource('perangkat', PerangkatController::class)->except('show')->parameters(['perangkat' => 'perangkat']);
+
+        // Sambutan Lurah di Beranda (teks, nama, jabatan, foto)
+        Route::get('sambutan', [SambutanController::class, 'edit'])->name('sambutan.edit');
+        Route::put('sambutan', [SambutanController::class, 'update'])->name('sambutan.update');
+
+        // Tautan & kanal resmi: Prima Sukaraja, Smartkan, Instagram, WhatsApp, dst.
+        Route::patch('tautan/{tautan}/aktif', [TautanController::class, 'toggle'])->name('tautan.toggle');
+        Route::resource('tautan', TautanController::class)->except('show')->parameters(['tautan' => 'tautan']);
 
         // Data pribadi Ketua RW & RT (nama, kontak, foto)
         Route::prefix('pengurus')->name('pengurus.')->group(function () {

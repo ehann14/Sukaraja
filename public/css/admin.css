@@ -103,3 +103,11 @@ dialog .form-act{justify-content:flex-end;margin-top:20px}
 @media(max-width:960px){.dash{grid-template-columns:1fr}}
 @media(max-width:820px){.side{transform:translateX(-100%)}.open .side{transform:none}.main,.mini .main{margin-left:0}.mini .side{width:250px}.mini .side span{display:inline}.mini .brand-full{display:block}.mini .brand-mini{display:none!important}.mini .brand-card{padding:8px 12px}.wrap{padding:18px}.top-bar{padding:10px 18px}.grid2,.grid3,.login{grid-template-columns:1fr}.login aside{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.linkicon{width:44px;height:44px;border-radius:12px;background:#dbeafe;color:var(--blue);display:grid;place-items:center;flex:none}
+.linkicon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.badge.on{background:#e3f5e9;color:#14622f}
+.badge.off{background:#f1f5f9;color:#64748b}
+.url{word-break:break-all}
+textarea.tall{min-height:260px}
+.act form{margin:0}

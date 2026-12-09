@@ -1,6 +1,9 @@
 @php
     $kel = config('kelurahan');
-    $waLink = 'https://wa.me/'.preg_replace('/[\s+\-().]/', '', $kel['whatsapp']);
+
+    // Tautan WhatsApp, Instagram, dan Facebook dikelola dari admin (menu "Tautan & Kanal").
+    $waLink = \App\Models\Tautan::waLink();
+    $sosial = \App\Models\Tautan::sosial();
 
     // Footer Beranda di desain berbeda dari halaman dalam (teks dan tautan cepat).
     $isBeranda = request()->routeIs('beranda');
@@ -70,10 +73,13 @@
         @else
           <p>Website resmi Kelurahan Sukaraja, Kecamatan Cicendo, Kota Bandung. Informasi pelayanan publik, pengumuman, dan data kelurahan untuk masyarakat.</p>
         @endif
-        <div class="social">
-          <a href="https://instagram.com/{{ $kel['instagram'] }}" target="_blank" rel="noopener">Instagram</a>
-          <a href="https://facebook.com/{{ $kel['facebook'] }}" target="_blank" rel="noopener">Facebook</a>
-        </div>
+        @if (count($sosial) > 0)
+          <div class="social">
+            @foreach ($sosial as $item)
+              <a href="{{ $item['url'] }}" target="_blank" rel="noopener">{{ $item['label'] }}</a>
+            @endforeach
+          </div>
+        @endif
       </div>
       <div>
         <h3>Tautan Cepat</h3>

@@ -26,6 +26,37 @@
     </div>
   </section>
 
+  @if ($sambutan && count($sambutan->paragraf()) > 0)
+    @php
+      $namaLurah = $sambutan->nama ?: $lurah?->nama;
+      $fotoLurah = $sambutan->foto_url ?: $lurah?->foto_url;
+    @endphp
+    <section class="sambutan" id="sambutan" aria-labelledby="sbJudul">
+      <div class="container sb-wrap">
+        <div class="sb-foto reveal left">
+          @if ($fotoLurah)
+            <img src="{{ $fotoLurah }}" alt="Foto {{ $sambutan->jabatan }}{{ $namaLurah ? ' '.$namaLurah : '' }}" loading="lazy">
+          @else
+            <span class="sb-ph" aria-hidden="true">{{ mb_strtoupper(mb_substr($namaLurah ?: $sambutan->jabatan, 0, 1)) }}</span>
+          @endif
+        </div>
+        <div class="sb-isi">
+          <span class="eyebrow">Sambutan Lurah</span>
+          <h2 id="sbJudul">{{ $sambutan->judul }}</h2>
+          @foreach ($sambutan->paragraf() as $paragraf)
+            <p>{{ $paragraf }}</p>
+          @endforeach
+          <div class="sb-ttd">
+            @if ($namaLurah)
+              <b>{{ $namaLurah }}</b>
+            @endif
+            <span>{{ $sambutan->jabatan }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  @endif
+
   @if ($layananUtama->isNotEmpty())
   <section class="lu" id="layanan-utama" aria-labelledby="luJudul">
     <div class="container">
