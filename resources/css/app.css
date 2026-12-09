@@ -573,3 +573,27 @@ th,td{padding:12px 16px;text-align:left;font-size:.93rem}th{background:#eff6ff;c
 /* Logo layanan digital (Prima Sukaraja, Smartkan, dst.) di halaman Informasi */
 .info-ico.has-logo{width:auto;height:60px;background:none;border-radius:0;justify-content:start;margin-bottom:6px}
 .info-ico.has-logo img{height:100%;width:auto;max-width:200px;object-fit:contain;display:block}
+/* ===== Tombol "Lainnya" (menyebar di atas tombol WhatsApp) ===== */
+.lainnya{position:fixed;right:20px;bottom:84px;z-index:61;width:52px;height:52px}
+.lainnya-toggle,.lainnya-item{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 8px 20px rgba(15,23,42,.22)}
+.lainnya-toggle{z-index:2;border:0;padding:0;cursor:pointer;color:#0f172a;transition:transform .25s,background-color .25s,color .25s}
+.lainnya-toggle:hover{transform:scale(1.08)}
+.lainnya-toggle span{position:absolute;width:6px;height:6px;border-radius:99px;background:currentColor;transition:transform .3s,width .3s,height .3s,opacity .2s}
+.lainnya-toggle span:nth-child(1){transform:translateX(-10px)}
+.lainnya-toggle span:nth-child(3){transform:translateX(10px)}
+.lainnya.open .lainnya-toggle{background:#0f172a;color:#fff}
+.lainnya.open .lainnya-toggle span:nth-child(1){width:22px;height:3px;transform:rotate(45deg)}
+.lainnya.open .lainnya-toggle span:nth-child(2){opacity:0}
+.lainnya.open .lainnya-toggle span:nth-child(3){width:22px;height:3px;transform:rotate(-45deg)}
+
+.lainnya-item{opacity:0;visibility:hidden;transform:translate(0,0) scale(.3) rotate(-180deg);transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .25s,visibility .4s}
+.lainnya-item img{width:36px;height:36px;object-fit:contain;border-radius:50%}
+.lainnya.open .lainnya-item{opacity:1;visibility:visible}
+.lainnya.open .lainnya-item:nth-child(1){transform:translate(0,-92px)}
+.lainnya.open .lainnya-item:nth-child(2){transform:translate(-66px,-66px);transition-delay:.06s}
+.lainnya.open .lainnya-item:nth-child(3){transform:translate(-92px,0);transition-delay:.12s}
+.lainnya.open .lainnya-item:hover,.lainnya.open .lainnya-item:focus-visible{box-shadow:0 0 0 3px #22c55e,0 8px 20px rgba(15,23,42,.22)}
+.lainnya-toggle:focus-visible{outline:3px solid #22c55e;outline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){.lainnya-item,.lainnya-toggle,.lainnya-toggle span{transition:none!important}}
+@media print{.lainnya{display:none!important}}

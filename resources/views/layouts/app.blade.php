@@ -94,7 +94,29 @@
   </div>
 </footer>
 
+<div class="lainnya" id="lainnya">
+  <a class="lainnya-item" href="https://primasukaraja.kelurahansukaraja.id/register" target="_blank" rel="noopener" title="Prima Sukaraja" aria-label="Prima Sukaraja"><img src="{{ asset('images/prima.png') }}" alt=""></a>
+  <a class="lainnya-item" href="https://smartkang.kelurahansukaraja.id/home" target="_blank" rel="noopener" title="Smartkang" aria-label="Smartkang"><img src="{{ asset('images/smartkang.png') }}" alt=""></a>
+  <a class="lainnya-item" href="https://www.instagram.com/bdg.sukaraja/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><img src="{{ asset('images/insta.png') }}" alt=""></a>
+  <button class="lainnya-toggle" type="button" title="Lainnya" aria-label="Lainnya" aria-expanded="false"><span></span><span></span><span></span></button>
+</div>
+
 <a class="wa" href="{{ $waLink }}" target="_blank" rel="noopener" title="Hubungi kami via WhatsApp">💬 Hubungi Kami</a>
+
+<script>
+(() => {
+  const box = document.getElementById('lainnya');
+  const btn = box.querySelector('.lainnya-toggle');
+  const set = (open) => {
+    box.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open);
+  };
+  btn.addEventListener('click', () => set(!box.classList.contains('open')));
+  document.addEventListener('click', (e) => { if (!box.contains(e.target)) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  box.querySelectorAll('.lainnya-item').forEach((a) => a.addEventListener('click', () => set(false)));
+})();
+</script>
 
 @stack('scripts')
 </body>
