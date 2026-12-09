@@ -542,6 +542,174 @@ function pelayananInteraktif() {
     sorotHash();
 }
 
+/* ===== Beranda: slider "Layanan Utama" (bergeser ke samping) =====
+ * Geser otomatis tiap beberapa detik, tombol kiri/kanan, titik penanda, seret dengan mouse,
+ * swipe di HP, dan panah keyboard. Berhenti saat disorot/difokus/tab tidak aktif.
+ */
+function layananUtama() {
+    const track = $('#luTrack');
+    if (!track) return;
+
+    const seksi = track.closest('.lu');
+    const kartu = $$('.lu-card', track);
+    const wadahDot = $('#luDots');
+    const btnPrev = $('#luPrev');
+    const btnNext = $('#luNext');
+    const btnJeda = $('#luPause');
+    const kurangGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const JEDA = 4000;
+
+    const IKON_JEDA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+    const IKON_PUTAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+    let halaman = 1;
+    let dijeda = kurangGerak; // pengguna yang mengurangi animasi tidak diberi geser otomatis
+    let disorot = false;
+    let terlihat = false;
+    let seret = null;
+    let tahanKlik = false;
+
+    const kiri = (k) => k.offsetLeft - kartu[0].offsetLeft;
+    const maksScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
+    const langkah = () => (kartu.length > 1 ? kiri(kartu[1]) : track.clientWidth);
+    const perilaku = () => (kurangGerak ? 'auto' : 'smooth');
+
+    function hitungHalaman() {
+        const tampak = Math.max(1, Math.round(track.clientWidth / Math.max(1, langkah())));
+        halaman = Math.max(1, kartu.length - tampak + 1);
+    }
+
+    function aktif() {
+        if (track.scrollLeft >= maksScroll() - 4) return halaman - 1;
+        let terbaik = 0;
+        let jarak = Infinity;
+        kartu.forEach((k, i) => {
+            const d = Math.abs(kiri(k) - track.scrollLeft);
+            if (d < jarak) {
+                jarak = d;
+                terbaik = i;
+            }
+        });
+        return Math.min(terbaik, halaman - 1);
+    }
+
+    function ke(i) {
+        const idx = Math.max(0, Math.min(i, kartu.length - 1));
+        track.scrollTo({ left: Math.min(kiri(kartu[idx]), maksScroll()), behavior: perilaku() });
+    }
+
+    const berikut = () => {
+        const i = aktif();
+        ke(i >= halaman - 1 ? 0 : i + 1);
+    };
+    const sebelum = () => {
+        const i = aktif();
+        ke(i <= 0 ? halaman - 1 : i - 1);
+    };
+
+    /* ----- Titik penanda ----- */
+    function bangunDot() {
+        hitungHalaman();
+        wadahDot.textContent = '';
+        for (let i = 0; i < halaman; i++) {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'lu-dot';
+            dot.tabIndex = -1;
+            dot.addEventListener('click', () => ke(i));
+            wadahDot.append(dot);
+        }
+        segarkanDot();
+    }
+    function segarkanDot() {
+        const i = aktif();
+        $$('.lu-dot', wadahDot).forEach((d, n) => d.classList.toggle('on', n === i));
+    }
+
+    let rafScroll;
+    track.addEventListener('scroll', () => {
+        cancelAnimationFrame(rafScroll);
+        rafScroll = requestAnimationFrame(segarkanDot);
+    }, { passive: true });
+    window.addEventListener('resize', bangunDot);
+
+    /* ----- Tombol ----- */
+    btnPrev?.addEventListener('click', sebelum);
+    btnNext?.addEventListener('click', berikut);
+
+    function aturJeda(nilai) {
+        dijeda = nilai;
+        if (!btnJeda) return;
+        btnJeda.setAttribute('aria-pressed', String(dijeda));
+        btnJeda.setAttribute('aria-label', dijeda ? 'Putar geser otomatis' : 'Jeda geser otomatis');
+        btnJeda.innerHTML = dijeda ? IKON_PUTAR : IKON_JEDA;
+    }
+    btnJeda?.addEventListener('click', () => aturJeda(!dijeda));
+    aturJeda(dijeda);
+
+    track.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            berikut();
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            sebelum();
+        }
+    });
+
+    /* ----- Seret dengan mouse (sentuhan sudah ditangani browser) ----- */
+    track.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        seret = { x: e.clientX, kiri: track.scrollLeft, gerak: false };
+    });
+    window.addEventListener('pointermove', (e) => {
+        if (!seret) return;
+        const dx = e.clientX - seret.x;
+        if (!seret.gerak && Math.abs(dx) > 5) {
+            seret.gerak = true;
+            track.classList.add('drag');
+        }
+        if (seret.gerak) track.scrollLeft = seret.kiri - dx;
+    });
+    const lepas = () => {
+        if (!seret) return;
+        const dipakai = seret.gerak;
+        seret = null;
+        if (!dipakai) return;
+        tahanKlik = true; // cegah klik tak sengaja pada tautan setelah menyeret
+        setTimeout(() => (tahanKlik = false), 0);
+        track.classList.remove('drag');
+        ke(aktif());
+    };
+    window.addEventListener('pointerup', lepas);
+    window.addEventListener('pointercancel', lepas);
+    track.addEventListener('click', (e) => {
+        if (tahanKlik) e.preventDefault();
+    }, true);
+    track.addEventListener('dragstart', (e) => e.preventDefault());
+
+    /* ----- Geser otomatis ----- */
+    seksi.addEventListener('mouseenter', () => (disorot = true));
+    seksi.addEventListener('mouseleave', () => (disorot = false));
+    seksi.addEventListener('focusin', () => (disorot = true));
+    seksi.addEventListener('focusout', () => (disorot = false));
+
+    setInterval(() => {
+        if (dijeda || disorot || seret || !terlihat || document.hidden) return;
+        berikut();
+    }, JEDA);
+
+    /* ----- Animasi masuk dari kanan + hanya geser saat terlihat ----- */
+    new IntersectionObserver((daftar) => {
+        daftar.forEach((entri) => {
+            terlihat = entri.isIntersecting;
+            if (entri.isIntersecting) seksi.classList.add('lu-visible');
+        });
+    }, { threshold: 0.25 }).observe(seksi);
+
+    bangunDot();
+}
+
 function siap(fn) {
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', fn);
@@ -561,4 +729,5 @@ siap(() => {
     window.initReveal();
     petaRw();
     pelayananInteraktif();
+    layananUtama();
 });

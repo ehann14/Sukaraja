@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 class LayananController extends Controller
 {
     /** Ikon SVG (isi <svg> bergaya garis) per kategori, dipakai di kartu dan chip kategori. */
-    private const IKON = [
+    public const IKON = [
         'Semua' => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
         'Kependudukan & Status' => '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h5M13 14h5"/>',
         'Pernikahan & Keagamaan' => '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',

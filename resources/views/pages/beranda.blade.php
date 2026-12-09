@@ -26,6 +26,47 @@
     </div>
   </section>
 
+  @if ($layananUtama->isNotEmpty())
+  <section class="lu" id="layanan-utama" aria-labelledby="luJudul">
+    <div class="container">
+      <div class="lu-head">
+        <div>
+          <span class="eyebrow">Layanan Utama</span>
+          <h2 id="luJudul">Layanan utama untuk warga Sukaraja.</h2>
+          <p class="sub">Geser ke samping untuk melihat layanan unggulan, atau buka daftar lengkap beserta persyaratannya.</p>
+        </div>
+        <div class="lu-ctrl" role="group" aria-label="Kontrol slider layanan">
+          <button type="button" class="lu-btn" id="luPrev" aria-label="Layanan sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button type="button" class="lu-btn" id="luPause" aria-label="Jeda geser otomatis" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+          <button type="button" class="lu-btn" id="luNext" aria-label="Layanan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </div>
+
+      <div class="lu-track" id="luTrack" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Layanan utama kelurahan">
+        @foreach ($layananUtama as $i => $item)
+          <a href="{{ route('pelayanan') }}#{{ $item['slug'] }}" class="lu-card" style="--i:{{ $i }}" role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} dari {{ $layananUtama->count() }}">
+            <div class="lu-top">
+              <span class="lu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $item['ikon'] !!}</svg></span>
+              <span class="lu-no" aria-hidden="true">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</span>
+            </div>
+            <h3>{{ $item['nama'] }}</h3>
+            <p class="lu-kat">{{ $item['kategori'] }}</p>
+            <div class="lu-tags">
+              <span @class(['tag', 'free' => $item['gratis']])>{{ $item['biaya'] }}</span>
+              <span class="tag">{{ $item['estimasi'] }}</span>
+            </div>
+            <span class="lu-link">{{ $item['jumlah_syarat'] }} persyaratan &middot; Lihat detail <i aria-hidden="true">&rarr;</i></span>
+          </a>
+        @endforeach
+      </div>
+
+      <div class="lu-dots" id="luDots" aria-hidden="true"></div>
+
+      <div class="center"><a href="{{ route('pelayanan') }}" class="btn btn-primary">Lihat Semua Layanan</a></div>
+    </div>
+  </section>
+  @endif
+
   <section id="struktur">
     <div class="container">
       <span class="eyebrow">Struktur Pegawai</span>
@@ -68,6 +109,10 @@
     </div>
   </section>
 @endsection
+
+@push('head')
+<noscript><style>.lu-card{opacity:1;transform:none}</style></noscript>
+@endpush
 
 @push('scripts')
 <div class="overlay" id="popup">
