@@ -95,7 +95,7 @@
 </footer>
 
 <div class="lainnya" id="lainnya">
-  <a class="lainnya-item" href="https://primasukaraja.kelurahansukaraja.id/register" target="_blank" rel="noopener" title="Prima Sukaraja" aria-label="Prima Sukaraja"><img src="{{ asset('images/prima.png') }}" alt=""></a>
+  <a class="lainnya-item" href="https://primasukaraja.kelurahansukaraja.id/" target="_blank" rel="noopener" title="Prima Sukaraja" aria-label="Prima Sukaraja"><img src="{{ asset('images/prima.png') }}" alt=""></a>
   <a class="lainnya-item" href="https://smartkang.kelurahansukaraja.id/home" target="_blank" rel="noopener" title="Smartkang" aria-label="Smartkang"><img src="{{ asset('images/smartkang.png') }}" alt=""></a>
   <a class="lainnya-item" href="https://www.instagram.com/bdg.sukaraja/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><img src="{{ asset('images/insta.png') }}" alt=""></a>
   <button class="lainnya-toggle" type="button" title="Lainnya" aria-label="Lainnya" aria-expanded="false"><span></span><span></span><span></span></button>
