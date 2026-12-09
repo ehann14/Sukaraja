@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>@yield('title') | Admin Kelurahan Sukaraja</title>
-<link rel="icon" href="{{ asset('favicon.ico') }}">
+<link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 </head>
 <body>
@@ -20,7 +20,12 @@
   ];
 @endphp
 <aside class="side">
-  <div class="brand"><div class="logo">S</div><span>Kelurahan Sukaraja</span></div>
+  <div class="brand">
+    <a href="{{ route('admin.dashboard') }}" class="brand-card" title="Kelurahan Sukaraja">
+      <img src="{{ asset('images/logo.png') }}" alt="Kelurahan Sukaraja" class="brand-full">
+      <img src="{{ asset('images/favicon.png') }}" alt="" class="brand-mini" aria-hidden="true">
+    </a>
+  </div>
   <nav>
     @foreach ($menu as [$route, $pola, $label, $ikon])
       <a href="{{ route($route) }}" title="{{ $label }}" @class(['on' => request()->routeIs($pola)])>

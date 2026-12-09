@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Login Admin | Kelurahan Sukaraja</title>
-<link rel="icon" href="{{ asset('favicon.ico') }}">
+<link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 </head>
 <body class="login">
 <aside>
-  <div class="brand"><div class="logo">S</div>Kelurahan Sukaraja</div>
+  <div class="brand">
+    <div class="brand-card"><img src="{{ asset('images/logo.png') }}" alt="Kelurahan Sukaraja" class="brand-full"></div>
+  </div>
   <h2>Data warga rapi, pelayanan lancar.</h2>
   <p>Panel pengelolaan website kelurahan.</p>
 </aside>
