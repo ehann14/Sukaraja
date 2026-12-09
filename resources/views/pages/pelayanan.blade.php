@@ -174,12 +174,12 @@
       </div>
 
       {{-- ===== Paginasi ===== --}}
-      <nav class="svc-pager" id="pager" aria-label="Halaman daftar layanan" @if ($maksHal <= 1) hidden @endif>
+      <div class="svc-pager" id="pager" role="navigation" aria-label="Halaman daftar layanan" @if ($maksHal <= 1) hidden @endif>
         <button type="button" class="pg-btn pg-nav" data-pg="prev" aria-label="Halaman sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Sebelumnya</span></button>
         <ol class="pg-list" id="pagerList"></ol>
         <button type="button" class="pg-btn pg-nav" data-pg="next" aria-label="Halaman berikutnya"><span>Berikutnya</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
         <p class="pg-info" id="pagerInfo">Halaman {{ $halAktif }} dari {{ $maksHal }}</p>
-      </nav>
+      </div>
 
     </div>
   </section>
