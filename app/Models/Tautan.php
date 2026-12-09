@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
-#[Fillable(['judul', 'jenis', 'url', 'deskripsi', 'teks_tombol', 'urutan', 'aktif'])]
+#[Fillable(['judul', 'jenis', 'url', 'deskripsi', 'teks_tombol', 'logo', 'urutan', 'aktif'])]
 class Tautan extends Model
 {
     protected $table = 'tautans';
@@ -81,6 +81,11 @@ class Tautan extends Model
     public function getIkonAttribute(): string
     {
         return (self::JENIS[$this->jenis] ?? self::JENIS['lainnya'])['ikon'];
+    }
+
+    public function getLogoUrlAttribute(): ?string
+    {
+        return $this->logo ? asset($this->logo) : null;
     }
 
     public function getLabelJenisAttribute(): string

@@ -7,6 +7,8 @@ use App\Models\Tautan;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -16,6 +18,9 @@ use Illuminate\Validation\ValidationException;
  */
 class TautanController extends Controller
 {
+    /** Logo disimpan langsung di public/uploads/tautan (tanpa storage:link). */
+    private const FOLDER_LOGO = 'uploads/tautan';
+
     public function index(): View
     {
         return view('admin.tautan.index', [
@@ -38,7 +43,7 @@ class TautanController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Tautan::create($this->validasi($request));
+        Tautan::create($this->validasi($request, null));
 
         return redirect()->route('admin.tautan.index')->with('status', 'Tautan berhasil ditambahkan.');
     }
@@ -50,7 +55,7 @@ class TautanController extends Controller
 
     public function update(Request $request, Tautan $tautan): RedirectResponse
     {
-        $tautan->update($this->validasi($request));
+        $tautan->update($this->validasi($request, $tautan));
 
         return redirect()->route('admin.tautan.index')->with('status', 'Tautan berhasil diperbarui.');
     }
@@ -66,13 +71,14 @@ class TautanController extends Controller
 
     public function destroy(Tautan $tautan): RedirectResponse
     {
+        $this->hapusLogo($tautan->logo);
         $tautan->delete();
 
         return redirect()->route('admin.tautan.index')->with('status', 'Tautan berhasil dihapus.');
     }
 
     /** @return array<string, mixed> */
-    private function validasi(Request $request): array
+    private function validasi(Request $request, ?Tautan $tautan): array
     {
         $data = $request->validate([
             'judul' => ['required', 'string', 'max:100'],
@@ -81,8 +87,13 @@ class TautanController extends Controller
             'deskripsi' => ['nullable', 'string', 'max:255'],
             'teks_tombol' => ['nullable', 'string', 'max:40'],
             'urutan' => ['required', 'integer', 'min:1', 'max:99'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'hapus_logo' => ['nullable', 'boolean'],
         ], [
             'url.required' => 'Alamat tujuan wajib diisi.',
+            'logo.image' => 'File logo harus berupa gambar.',
+            'logo.mimes' => 'Logo harus berformat PNG, JPG, atau WEBP.',
+            'logo.max' => 'Ukuran logo maksimal 2 MB.',
         ]);
 
         $url = Tautan::normalisasiUrl($data['jenis'], $data['url']);
@@ -111,8 +122,39 @@ class TautanController extends Controller
             'url' => $url,
             'deskripsi' => $data['deskripsi'] ?? null,
             'teks_tombol' => $data['teks_tombol'] ?? null,
+            'logo' => $this->prosesLogo($request, $tautan?->logo),
             'urutan' => (int) $data['urutan'],
             'aktif' => $request->boolean('aktif'),
         ];
+    }
+
+    /** Ganti / hapus / pertahankan logo. Mengembalikan path logo yang berlaku. */
+    private function prosesLogo(Request $request, ?string $lama): ?string
+    {
+        if ($request->hasFile('logo')) {
+            $this->hapusLogo($lama);
+
+            $file = $request->file('logo');
+            $nama = Str::uuid().'.'.$file->extension();
+            $file->move(public_path(self::FOLDER_LOGO), $nama);
+
+            return self::FOLDER_LOGO.'/'.$nama;
+        }
+
+        if ($request->boolean('hapus_logo')) {
+            $this->hapusLogo($lama);
+
+            return null;
+        }
+
+        return $lama;
+    }
+
+    /** Hanya file di folder uploads/tautan yang boleh dihapus. */
+    private function hapusLogo(?string $path): void
+    {
+        if ($path && str_starts_with($path, self::FOLDER_LOGO.'/')) {
+            File::delete(public_path($path));
+        }
     }
 }

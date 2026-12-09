@@ -22,7 +22,11 @@
     @forelse ($daftar as $item)
       <div class="row">
         <div class="person">
-          <span class="linkicon"><svg viewBox="0 0 24 24">{!! $item->ikon !!}</svg></span>
+          @if ($item->logo_url)
+            <span class="linkicon logo"><img src="{{ $item->logo_url }}" alt="Logo {{ $item->judul }}"></span>
+          @else
+            <span class="linkicon"><svg viewBox="0 0 24 24">{!! $item->ikon !!}</svg></span>
+          @endif
           <div>
             <b>{{ $item->judul }}</b>
             <span class="muted url">{{ $item->tampil_url }}</span>

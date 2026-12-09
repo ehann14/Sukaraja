@@ -10,15 +10,29 @@
 </head>
 <body>
 @php
+  // Menu dikelompokkan sesuai halaman website yang dikelolanya.
+  // Format item: [route, pola route aktif, label, ikon]
   $menu = [
-    ['admin.dashboard', 'admin.dashboard', 'Dashboard', 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'],
-    ['admin.layanan.index', 'admin.layanan.*', 'Pelayanan', 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h7M9 17h7'],
-    ['admin.data.index', 'admin.data.*', 'Data Kelurahan', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
-    ['admin.peta.index', 'admin.peta.*', 'Peta Wilayah RW', 'M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12a2 2 0 100-4 2 2 0 000 4z'],
-    ['admin.pengurus.index', 'admin.pengurus.*', 'Pengurus RT/RW', 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 4a4 4 0 010 7M18 15a6 6 0 014 6'],
-    ['admin.perangkat.index', 'admin.perangkat.*', 'Struktur Organisasi', 'M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4'],
-    ['admin.sambutan.edit', 'admin.sambutan.*', 'Sambutan Lurah', 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2zM8 9h8M8 13h5'],
-    ['admin.tautan.index', 'admin.tautan.*', 'Tautan & Kanal', 'M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7'],
+    ['judul' => null, 'item' => [
+      ['admin.dashboard', 'admin.dashboard', 'Dashboard', 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'],
+    ]],
+    ['judul' => 'Beranda', 'item' => [
+      ['admin.sambutan.edit', 'admin.sambutan.*', 'Sambutan Lurah', 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2zM8 9h8M8 13h5'],
+    ]],
+    ['judul' => 'Tentang', 'item' => [
+      ['admin.perangkat.index', 'admin.perangkat.*', 'Struktur Organisasi', 'M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4'],
+    ]],
+    ['judul' => 'Informasi', 'item' => [
+      ['admin.tautan.index', 'admin.tautan.*', 'Tautan & Kanal', 'M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7'],
+    ]],
+    ['judul' => 'Data & Peta RW', 'item' => [
+      ['admin.data.index', 'admin.data.*', 'Data Kelurahan', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
+      ['admin.pengurus.index', 'admin.pengurus.*', 'Pengurus RT/RW', 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 4a4 4 0 010 7M18 15a6 6 0 014 6'],
+      ['admin.peta.index', 'admin.peta.*', 'Peta Wilayah RW', 'M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12a2 2 0 100-4 2 2 0 000 4z'],
+    ]],
+    ['judul' => 'Pelayanan', 'item' => [
+      ['admin.layanan.index', 'admin.layanan.*', 'Daftar Pelayanan', 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h7M9 17h7'],
+    ]],
   ];
 @endphp
 <aside class="side">
@@ -29,10 +43,15 @@
     </a>
   </div>
   <nav>
-    @foreach ($menu as [$route, $pola, $label, $ikon])
-      <a href="{{ route($route) }}" title="{{ $label }}" @class(['on' => request()->routeIs($pola)])>
-        <svg viewBox="0 0 24 24"><path d="{{ $ikon }}"/></svg><span>{{ $label }}</span>
-      </a>
+    @foreach ($menu as $grup)
+      @if ($grup['judul'])
+        <div class="grp">{{ $grup['judul'] }}</div>
+      @endif
+      @foreach ($grup['item'] as [$route, $pola, $label, $ikon])
+        <a href="{{ route($route) }}" title="{{ $label }}" @class(['on' => request()->routeIs($pola)])>
+          <svg viewBox="0 0 24 24"><path d="{{ $ikon }}"/></svg><span>{{ $label }}</span>
+        </a>
+      @endforeach
     @endforeach
   </nav>
   <form method="POST" action="{{ route('admin.logout') }}">

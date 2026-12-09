@@ -9,7 +9,7 @@
   </div>
 
   <div class="card form-card">
-    <form method="POST" action="{{ $item->exists ? route('admin.tautan.update', $item) : route('admin.tautan.store') }}">
+    <form method="POST" action="{{ $item->exists ? route('admin.tautan.update', $item) : route('admin.tautan.store') }}" enctype="multipart/form-data">
       @csrf
       @if ($item->exists)
         @method('PUT')
@@ -43,6 +43,25 @@
         <label for="deskripsi">Deskripsi Singkat</label>
         <input type="text" id="deskripsi" name="deskripsi" value="{{ old('deskripsi', $item->deskripsi) }}" maxlength="255" placeholder="Satu kalimat yang menjelaskan tautan ini">
         @error('deskripsi')<div class="error">{{ $message }}</div>@enderror
+      </div>
+
+      <div class="field">
+        <label for="logo">Logo (opsional)</label>
+        <div class="logoedit">
+          @if ($item->logo_url)
+            <img class="logoprev" id="logoPrev" src="{{ $item->logo_url }}" alt="Logo saat ini">
+          @else
+            <span class="logoprev ph" id="logoPrev">Logo</span>
+          @endif
+          <div>
+            <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp">
+            <div class="hint">PNG, JPG, atau WEBP, maksimal 2 MB. Logo berlatar transparan (PNG) paling bagus. Bila kosong, dipakai ikon bawaan.</div>
+            @if ($item->logo_url)
+              <label class="chk"><input type="checkbox" name="hapus_logo" value="1" @checked(old('hapus_logo'))> Hapus logo saat ini</label>
+            @endif
+            @error('logo')<div class="error">{{ $message }}</div>@enderror
+          </div>
+        </div>
       </div>
 
       <div class="grid2">
@@ -83,5 +102,16 @@
     }
     selJenis.addEventListener('change', segarkanBantuan);
     segarkanBantuan();
+
+    document.getElementById('logo').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = document.createElement('img');
+      img.className = 'logoprev';
+      img.id = 'logoPrev';
+      img.alt = 'Pratinjau logo';
+      img.src = URL.createObjectURL(file);
+      document.getElementById('logoPrev').replaceWith(img);
+    });
   </script>
 @endsection

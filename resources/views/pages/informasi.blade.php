@@ -21,7 +21,11 @@
         <div class="info-grid">
           @foreach ($layananDigital as $tautan)
             <a href="{{ $tautan->url }}" class="info-card feature reveal" target="_blank" rel="noopener">
-              <span class="info-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $tautan->ikon !!}</svg></span>
+              @if ($tautan->logo_url)
+                <span class="info-ico has-logo"><img src="{{ $tautan->logo_url }}" alt="Logo {{ $tautan->judul }}" loading="lazy"></span>
+              @else
+                <span class="info-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $tautan->ikon !!}</svg></span>
+              @endif
               <h3>{{ $tautan->judul }}</h3>
               @if ($tautan->deskripsi)
                 <p>{{ $tautan->deskripsi }}</p>
@@ -44,7 +48,11 @@
       <div class="info-grid">
         @foreach ($kanal as $tautan)
           <a href="{{ $tautan->url }}" class="info-card reveal" target="_blank" rel="noopener">
-            <span class="info-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $tautan->ikon !!}</svg></span>
+            @if ($tautan->logo_url)
+              <span class="info-ico has-logo"><img src="{{ $tautan->logo_url }}" alt="Logo {{ $tautan->judul }}" loading="lazy"></span>
+            @else
+              <span class="info-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $tautan->ikon !!}</svg></span>
+            @endif
             <h3>{{ $tautan->judul }}</h3>
             @if ($tautan->deskripsi)
               <p>{{ $tautan->deskripsi }}</p>
