@@ -246,6 +246,10 @@ function pelayananInteraktif() {
     const tombolReset = $('#resetFilter');
     const tombolFav = $('#btnFavFilter');
     const toolbar = $('#toolbar');
+    const pager = $('#pager');
+    const pagerList = $('#pagerList');
+    const pagerInfo = $('#pagerInfo');
+    const perHalaman = Math.max(1, parseInt(daftar.dataset.perHalaman, 10) || 9);
 
     const KUNCI_FAV = 'sukaraja.layanan.fav';
     const KUNCI_VIEW = 'sukaraja.layanan.view';
@@ -259,6 +263,7 @@ function pelayananInteraktif() {
         urut: 'default',
         view: simpan.baca(KUNCI_VIEW, 'grid'),
         favSaja: false,
+        page: Math.max(1, parseInt(params.get('hal'), 10) || 1),
         fav: new Set(simpan.baca(KUNCI_FAV, [])),
     };
     if (!chip.some((c) => c.dataset.kat === state.kat)) state.kat = 'Semua';
@@ -269,11 +274,75 @@ function pelayananInteraktif() {
     const cocokFav = (k) => !state.favSaja || state.fav.has(k.dataset.slug);
     const cocokKat = (k) => state.kat === 'Semua' || k.dataset.kategori === state.kat;
 
-    function perbarui({ animasi = true } = {}) {
+    const cocokSemua = (k) => cocokKat(k) && cocokCari(k) && cocokBiaya(k) && cocokFav(k);
+    let hasil = []; // kartu yang cocok filter, sudah terurut (semua halaman)
+
+    /* ----- Paginasi ----- */
+    function nomorHalaman(sekarang, maks) {
+        const s = new Set([1, maks, sekarang - 1, sekarang, sekarang + 1]);
+        if (sekarang <= 3) [2, 3, 4].forEach((n) => s.add(n));
+        if (sekarang >= maks - 2) [maks - 1, maks - 2, maks - 3].forEach((n) => s.add(n));
+        const a = [...s].filter((n) => n >= 1 && n <= maks).sort((x, y) => x - y);
+        const out = [];
+        a.forEach((n, i) => {
+            if (i && n - a[i - 1] > 1) out.push('…');
+            out.push(n);
+        });
+        return out;
+    }
+
+    function gambarPager(maks) {
+        pager.hidden = maks <= 1;
+        pagerList.replaceChildren(...nomorHalaman(state.page, maks).map((n) => {
+            const li = document.createElement('li');
+            if (n === '…') {
+                li.className = 'pg-gap';
+                li.textContent = '…';
+                li.setAttribute('aria-hidden', 'true');
+                return li;
+            }
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `pg-btn${n === state.page ? ' on' : ''}`;
+            b.dataset.hal = n;
+            b.textContent = n;
+            b.setAttribute('aria-label', `Halaman ${n}`);
+            if (n === state.page) b.setAttribute('aria-current', 'page');
+            li.append(b);
+            return li;
+        }));
+        $('[data-pg="prev"]', pager).disabled = state.page <= 1;
+        $('[data-pg="next"]', pager).disabled = state.page >= maks;
+        pagerInfo.textContent = `Halaman ${state.page} dari ${maks}`;
+    }
+
+    pager.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || b.disabled) return;
+        let h = state.page;
+        if (b.dataset.pg === 'prev') h--;
+        else if (b.dataset.pg === 'next') h++;
+        else if (b.dataset.hal) h = parseInt(b.dataset.hal, 10);
+        else return;
+        if (h === state.page) return;
+        state.page = h;
+        perbarui({ tetapHal: true });
+        $('.svc-info').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    function perbarui({ animasi = true, tetapHal = false } = {}) {
+        if (!tetapHal) state.page = 1;
+
+        hasil = urutkan().filter(cocokSemua);
+        const maks = Math.max(1, Math.ceil(hasil.length / perHalaman));
+        state.page = Math.min(Math.max(1, state.page), maks);
+        const dari = (state.page - 1) * perHalaman;
+        const halaman = new Set(hasil.slice(dari, dari + perHalaman));
+
         let tampil = 0;
 
         kartu.forEach((k) => {
-            const ok = cocokKat(k) && cocokCari(k) && cocokBiaya(k) && cocokFav(k);
+            const ok = halaman.has(k);
             const tadiSembunyi = k.hidden;
             k.hidden = !ok;
             if (ok) {
@@ -287,8 +356,6 @@ function pelayananInteraktif() {
             }
             sorotKata($('[data-judul]', k), k.dataset.nama, ok ? state.q : '');
         });
-
-        urutkan();
 
         // Jumlah di chip dihitung dari filter lain (cari, biaya, favorit) supaya terlihat hasil per kategori.
         chip.forEach((c) => {
@@ -305,8 +372,10 @@ function pelayananInteraktif() {
             c.setAttribute('aria-selected', String(nama === state.kat));
         });
 
-        $('#jmlTampil').textContent = tampil;
-        kosong.hidden = tampil !== 0;
+        $('#jmlTampil').textContent = hasil.length ? `${dari + 1}–${dari + tampil}` : '0';
+        $('#jmlCocok').textContent = hasil.length;
+        kosong.hidden = hasil.length !== 0;
+        gambarPager(maks);
         form.classList.toggle('has-value', state.q !== '');
         tombolHapus.hidden = state.q === '';
 
@@ -327,13 +396,16 @@ function pelayananInteraktif() {
             az: (a, b) => a.dataset.nama.localeCompare(b.dataset.nama, 'id'),
             cepat: (a, b) => a.dataset.hari - b.dataset.hari || a.dataset.urutan - b.dataset.urutan,
         }[state.urut];
-        [...kartu].sort(sorter).forEach((k) => daftar.insertBefore(k, kosong));
+        const terurut = [...kartu].sort(sorter);
+        terurut.forEach((k) => daftar.insertBefore(k, kosong));
+        return terurut;
     }
 
     function tulisUrl() {
         const p = new URLSearchParams();
         if (state.kat !== 'Semua') p.set('kategori', state.kat);
         if (state.q) p.set('q', state.q);
+        if (state.page > 1) p.set('hal', state.page);
         const url = `${window.location.pathname}${p.toString() ? `?${p}` : ''}${window.location.hash}`;
         history.replaceState(null, '', url);
     }
@@ -388,7 +460,7 @@ function pelayananInteraktif() {
     $$('[data-view]', toolbar).forEach((b) => b.addEventListener('click', () => {
         state.view = b.dataset.view;
         simpan.tulis(KUNCI_VIEW, state.view);
-        perbarui({ animasi: false });
+        perbarui({ animasi: false, tetapHal: true });
     }));
     selUrut.addEventListener('change', () => {
         state.urut = selUrut.value;
@@ -476,7 +548,7 @@ function pelayananInteraktif() {
                 aksi.offsetHeight;
                 if (baru) aksi.classList.add('pop');
                 toast(baru ? 'Layanan disimpan' : 'Dihapus dari simpanan');
-                if (state.favSaja) perbarui({ animasi: false });
+                if (state.favSaja) perbarui({ animasi: false, tetapHal: true });
                 break;
             }
             case 'salin':
@@ -526,7 +598,14 @@ function pelayananInteraktif() {
         const id = decodeURIComponent(window.location.hash.slice(1));
         const k = id ? kartu.find((x) => x.id === id) : null;
         if (!k) return;
-        if (k.hidden) resetSemua();
+        if (!cocokSemua(k)) resetSemua();
+        if (k.hidden) {
+            const idx = hasil.indexOf(k);
+            if (idx >= 0) {
+                state.page = Math.floor(idx / perHalaman) + 1;
+                perbarui({ animasi: false, tetapHal: true });
+            }
+        }
         atur(k, true);
         k.classList.add('hl');
         setTimeout(() => k.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
@@ -538,7 +617,7 @@ function pelayananInteraktif() {
     inputCari.value = state.q;
     $$('.svc-stats [data-target]').forEach(countUp);
     segarkanFav();
-    perbarui({ animasi: false });
+    perbarui({ animasi: false, tetapHal: true });
     sorotHash();
 }
 

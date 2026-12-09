@@ -7,6 +7,14 @@
   @php
       $kel = config('kelurahan');
       $waNomor = preg_replace('/[\s+\-().]/', '', $kel['whatsapp']);
+
+      // Paginasi: jumlah kartu per halaman (dibaca juga oleh JavaScript lewat data-per-halaman).
+      $perHalaman = 9;
+      $jmlCocok = $layanan->where('cocok', true)->count();
+      $maksHal = max(1, (int) ceil($jmlCocok / $perHalaman));
+      $halAktif = min(max(1, (int) request()->query('hal', 1)), $maksHal);
+      $mulai = ($halAktif - 1) * $perHalaman;
+      $urutCocok = 0;
   @endphp
 
   <section class="page-hero">
@@ -76,7 +84,7 @@
 
       {{-- ===== Info hasil ===== --}}
       <div class="svc-info">
-        <p id="hasilInfo" role="status" aria-live="polite">Menampilkan <b id="jmlTampil">{{ $layanan->where('cocok', true)->count() }}</b> dari {{ $total }} layanan</p>
+        <p id="hasilInfo" role="status" aria-live="polite">Menampilkan <b id="jmlTampil">{{ $jmlCocok ? ($mulai + 1).'–'.min($mulai + $perHalaman, $jmlCocok) : 0 }}</b> dari <span id="jmlCocok">{{ $jmlCocok }}</span> layanan</p>
         <div class="svc-info-act">
           <button type="button" class="link-btn" id="bukaSemua">Buka semua</button>
           <span aria-hidden="true">·</span>
@@ -87,7 +95,7 @@
       </div>
 
       {{-- ===== Daftar layanan ===== --}}
-      <div class="svc-grid" id="list" data-view="grid">
+      <div class="svc-grid" id="list" data-view="grid" data-per-halaman="{{ $perHalaman }}">
         @foreach ($layanan as $i => $item)
           <article class="card svc-card"
                    id="{{ $item['slug'] }}"
@@ -101,7 +109,7 @@
                    data-biaya="{{ $item['biaya'] }}"
                    data-cari="{{ $item['cari'] }}"
                    data-jumlah-syarat="{{ count($item['persyaratan']) }}"
-                   @unless ($item['cocok']) hidden @endunless>
+                   @unless ($item['cocok'] && ++$urutCocok > $mulai && $urutCocok <= $mulai + $perHalaman) hidden @endunless>
 
             <div class="svc-head">
               <span class="svc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $item['ikon'] !!}</svg></span>
@@ -158,7 +166,7 @@
           </article>
         @endforeach
 
-        <div class="svc-empty" id="kosong" @if ($layanan->where('cocok', true)->isNotEmpty()) hidden @endif>
+        <div class="svc-empty" id="kosong" @if ($jmlCocok > 0) hidden @endif>
           <div class="svc-empty-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></svg></div>
           <h3>Layanan tidak ditemukan</h3>
           <p>Coba kata kunci lain, atau ubah filter kategori dan biaya.</p>
@@ -168,6 +176,14 @@
           </div>
         </div>
       </div>
+
+      {{-- ===== Paginasi ===== --}}
+      <nav class="svc-pager" id="pager" aria-label="Halaman daftar layanan" @if ($maksHal <= 1) hidden @endif>
+        <button type="button" class="pg-btn pg-nav" data-pg="prev" aria-label="Halaman sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Sebelumnya</span></button>
+        <ol class="pg-list" id="pagerList"></ol>
+        <button type="button" class="pg-btn pg-nav" data-pg="next" aria-label="Halaman berikutnya"><span>Berikutnya</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <p class="pg-info" id="pagerInfo">Halaman {{ $halAktif }} dari {{ $maksHal }}</p>
+      </nav>
 
     </div>
   </section>
