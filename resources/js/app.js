@@ -163,33 +163,383 @@ function petaRw() {
     }));
 }
 
-/* ----- Pelayanan: cari otomatis setelah berhenti mengetik ----- */
-function pencarianLayanan() {
-    const input = $('#q');
-    const form = input?.closest('form');
-    if (!input || !form) return;
+/* ===== Pelayanan interaktif =====
+ * Penyaringan, pencarian, urutan, checklist berkas, simpan favorit, salin/bagikan/cetak.
+ * Semua berjalan di browser tanpa memuat ulang halaman.
+ * Data kecil (favorit, centang berkas, tampilan) disimpan di localStorage.
+ */
+const simpan = {
+    baca(kunci, awal) {
+        try {
+            const nilai = localStorage.getItem(kunci);
+            return nilai === null ? awal : JSON.parse(nilai);
+        } catch {
+            return awal;
+        }
+    },
+    tulis(kunci, nilai) {
+        try {
+            localStorage.setItem(kunci, JSON.stringify(nilai));
+        } catch {
+            /* penyimpanan penuh / diblokir: abaikan */
+        }
+    },
+};
 
-    let timer;
-    input.addEventListener('input', () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => form.requestSubmit(), 450);
-    });
+function toast(pesan) {
+    const el = $('#toast');
+    if (!el) return;
+    el.textContent = pesan;
+    el.classList.add('show');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => el.classList.remove('show'), 2200);
+}
 
-    // Setelah halaman dimuat ulang oleh pencarian, kembalikan fokus ke kolom cari.
-    if (new URLSearchParams(window.location.search).has('q')) {
-        input.focus();
-        input.setSelectionRange(input.value.length, input.value.length);
+async function salinTeks(teks) {
+    try {
+        await navigator.clipboard.writeText(teks);
+        return true;
+    } catch {
+        const area = document.createElement('textarea');
+        area.value = teks;
+        area.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        return ok;
     }
 }
 
-/* ----- Sorot kartu sesuai #hash di URL (mis. /pelayanan#ktp-pemula) ----- */
-function sorotKartu() {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    const kartu = id ? document.getElementById(id) : null;
-    if (!kartu) return;
+/* Beri tanda <mark> pada kata yang dicari tanpa memakai innerHTML (aman dari XSS). */
+function sorotKata(el, teks, kata) {
+    el.textContent = '';
+    if (!kata) {
+        el.textContent = teks;
+        return;
+    }
+    const kecil = teks.toLowerCase();
+    const kataKecil = kata.toLowerCase();
+    let dari = 0;
+    let idx;
+    while ((idx = kecil.indexOf(kataKecil, dari)) !== -1) {
+        el.append(teks.slice(dari, idx));
+        const mark = document.createElement('mark');
+        mark.textContent = teks.slice(idx, idx + kata.length);
+        el.append(mark);
+        dari = idx + kata.length;
+    }
+    el.append(teks.slice(dari));
+}
 
-    kartu.classList.add('in', 'hl');
-    setTimeout(() => kartu.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+function pelayananInteraktif() {
+    const daftar = $('#list');
+    if (!daftar) return;
+
+    const kartu = $$('.svc-card', daftar);
+    const chip = $$('#tabs .chip');
+    const inputCari = $('#q');
+    const form = $('#formCari');
+    const tombolHapus = $('#hapusCari');
+    const selUrut = $('#urut');
+    const kosong = $('#kosong');
+    const tombolReset = $('#resetFilter');
+    const tombolFav = $('#btnFavFilter');
+    const toolbar = $('#toolbar');
+
+    const KUNCI_FAV = 'sukaraja.layanan.fav';
+    const KUNCI_VIEW = 'sukaraja.layanan.view';
+    const kunciCek = (slug) => `sukaraja.layanan.cek.${slug}`;
+
+    const params = new URLSearchParams(window.location.search);
+    const state = {
+        kat: params.get('kategori') || 'Semua',
+        q: (params.get('q') || '').trim(),
+        biaya: 'semua',
+        urut: 'default',
+        view: simpan.baca(KUNCI_VIEW, 'grid'),
+        favSaja: false,
+        fav: new Set(simpan.baca(KUNCI_FAV, [])),
+    };
+    if (!chip.some((c) => c.dataset.kat === state.kat)) state.kat = 'Semua';
+
+    /* ----- Penyaringan ----- */
+    const cocokCari = (k) => !state.q || k.dataset.cari.includes(state.q.toLowerCase());
+    const cocokBiaya = (k) => state.biaya === 'semua' || k.dataset.gratis === '1';
+    const cocokFav = (k) => !state.favSaja || state.fav.has(k.dataset.slug);
+    const cocokKat = (k) => state.kat === 'Semua' || k.dataset.kategori === state.kat;
+
+    function perbarui({ animasi = true } = {}) {
+        let tampil = 0;
+
+        kartu.forEach((k) => {
+            const ok = cocokKat(k) && cocokCari(k) && cocokBiaya(k) && cocokFav(k);
+            const tadiSembunyi = k.hidden;
+            k.hidden = !ok;
+            if (ok) {
+                tampil++;
+                if (animasi && tadiSembunyi) {
+                    k.style.animation = 'none';
+                    k.offsetHeight; // paksa reflow agar animasi muncul ulang
+                    k.style.animation = '';
+                    k.style.animationDelay = `${Math.min(tampil, 9) * 0.04}s`;
+                }
+            }
+            sorotKata($('[data-judul]', k), k.dataset.nama, ok ? state.q : '');
+        });
+
+        urutkan();
+
+        // Jumlah di chip dihitung dari filter lain (cari, biaya, favorit) supaya terlihat hasil per kategori.
+        chip.forEach((c) => {
+            const nama = c.dataset.kat;
+            const n = kartu.filter((k) => (nama === 'Semua' || k.dataset.kategori === nama) && cocokCari(k) && cocokBiaya(k) && cocokFav(k)).length;
+            const badge = $('[data-jumlah]', c);
+            if (badge && badge.textContent !== String(n)) {
+                badge.textContent = n;
+                badge.classList.add('bump');
+                setTimeout(() => badge.classList.remove('bump'), 220);
+            }
+            c.classList.toggle('on', nama === state.kat);
+            c.classList.toggle('kosong', n === 0 && nama !== state.kat);
+            c.setAttribute('aria-selected', String(nama === state.kat));
+        });
+
+        $('#jmlTampil').textContent = tampil;
+        kosong.hidden = tampil !== 0;
+        form.classList.toggle('has-value', state.q !== '');
+        tombolHapus.hidden = state.q === '';
+
+        const aktifFilter = state.kat !== 'Semua' || state.q || state.biaya !== 'semua' || state.favSaja;
+        tombolReset.hidden = !aktifFilter;
+
+        daftar.dataset.view = state.view;
+        $$('[data-view]', $('#toolbar')).forEach((b) => b.classList.toggle('on', b.dataset.view === state.view));
+        $$('[data-biaya]').forEach((b) => b.classList.toggle('on', b.dataset.biaya === state.biaya));
+        tombolFav.setAttribute('aria-pressed', String(state.favSaja));
+
+        tulisUrl();
+    }
+
+    function urutkan() {
+        const sorter = {
+            default: (a, b) => a.dataset.urutan - b.dataset.urutan,
+            az: (a, b) => a.dataset.nama.localeCompare(b.dataset.nama, 'id'),
+            cepat: (a, b) => a.dataset.hari - b.dataset.hari || a.dataset.urutan - b.dataset.urutan,
+        }[state.urut];
+        [...kartu].sort(sorter).forEach((k) => daftar.insertBefore(k, kosong));
+    }
+
+    function tulisUrl() {
+        const p = new URLSearchParams();
+        if (state.kat !== 'Semua') p.set('kategori', state.kat);
+        if (state.q) p.set('q', state.q);
+        const url = `${window.location.pathname}${p.toString() ? `?${p}` : ''}${window.location.hash}`;
+        history.replaceState(null, '', url);
+    }
+
+    function resetSemua() {
+        Object.assign(state, { kat: 'Semua', q: '', biaya: 'semua', favSaja: false });
+        inputCari.value = '';
+        perbarui();
+    }
+
+    /* ----- Pencarian: langsung saat mengetik ----- */
+    form.addEventListener('submit', (e) => e.preventDefault());
+    let timer;
+    inputCari.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            state.q = inputCari.value.trim();
+            perbarui({ animasi: false });
+        }, 150);
+    });
+    inputCari.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && inputCari.value) {
+            inputCari.value = '';
+            state.q = '';
+            perbarui();
+        }
+    });
+    tombolHapus.addEventListener('click', () => {
+        inputCari.value = '';
+        state.q = '';
+        perbarui();
+        inputCari.focus();
+    });
+    // Tekan "/" di mana saja untuk langsung mencari.
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+        e.preventDefault();
+        inputCari.focus();
+    });
+
+    /* ----- Kategori, biaya, urutan, tampilan ----- */
+    chip.forEach((c) => c.addEventListener('click', (e) => {
+        e.preventDefault();
+        state.kat = c.dataset.kat;
+        perbarui();
+    }));
+    $$('[data-biaya]').forEach((b) => b.addEventListener('click', () => {
+        state.biaya = b.dataset.biaya;
+        perbarui();
+    }));
+    $$('[data-view]', toolbar).forEach((b) => b.addEventListener('click', () => {
+        state.view = b.dataset.view;
+        simpan.tulis(KUNCI_VIEW, state.view);
+        perbarui({ animasi: false });
+    }));
+    selUrut.addEventListener('change', () => {
+        state.urut = selUrut.value;
+        perbarui({ animasi: false });
+    });
+    tombolFav.addEventListener('click', () => {
+        state.favSaja = !state.favSaja;
+        if (state.favSaja && state.fav.size === 0) toast('Belum ada layanan tersimpan. Tekan ikon bintang pada kartu.');
+        perbarui();
+    });
+    tombolReset.addEventListener('click', resetSemua);
+    $('[data-aksi="reset-semua"]', kosong).addEventListener('click', resetSemua);
+
+    /* ----- Buka / tutup kartu ----- */
+    function atur(k, buka) {
+        k.classList.toggle('open', buka);
+        const tombol = $('.svc-toggle', k);
+        tombol.setAttribute('aria-expanded', String(buka));
+        $('[data-label]', tombol).textContent = buka ? 'Sembunyikan persyaratan' : 'Lihat persyaratan';
+    }
+    $('#bukaSemua').addEventListener('click', () => kartu.filter((k) => !k.hidden).forEach((k) => atur(k, true)));
+    $('#tutupSemua').addEventListener('click', () => kartu.forEach((k) => atur(k, false)));
+
+    /* ----- Favorit ----- */
+    const jmlFav = $('#jmlFav');
+    function segarkanFav() {
+        jmlFav.textContent = state.fav.size;
+        kartu.forEach((k) => {
+            const aktif = state.fav.has(k.dataset.slug);
+            const btn = $('.svc-fav', k);
+            btn.setAttribute('aria-pressed', String(aktif));
+            k.classList.toggle('fav-on', aktif);
+        });
+    }
+
+    /* ----- Checklist berkas ----- */
+    function segarkanProgres(k) {
+        const kotak = $$('input[data-syarat]', k);
+        const selesai = kotak.filter((c) => c.checked).length;
+        const total = kotak.length;
+        $('[data-progres-bar]', k).style.width = `${total ? (selesai / total) * 100 : 0}%`;
+        $('[data-progres-teks]', k).textContent = `${selesai} dari ${total} siap`;
+        $('[data-siap]', k).hidden = !(total > 0 && selesai === total);
+    }
+    kartu.forEach((k) => {
+        const tersimpan = simpan.baca(kunciCek(k.dataset.slug), []);
+        $$('input[data-syarat]', k).forEach((c) => {
+            c.checked = tersimpan.includes(Number(c.dataset.syarat));
+        });
+        segarkanProgres(k);
+    });
+
+    daftar.addEventListener('change', (e) => {
+        const c = e.target.closest('input[data-syarat]');
+        if (!c) return;
+        const k = c.closest('.svc-card');
+        const terpilih = $$('input[data-syarat]', k).filter((x) => x.checked).map((x) => Number(x.dataset.syarat));
+        simpan.tulis(kunciCek(k.dataset.slug), terpilih);
+        segarkanProgres(k);
+    });
+
+    /* ----- Aksi pada kartu (delegasi klik) ----- */
+    const teksLayanan = (k) => {
+        const syarat = $$('.svc-check .txt', k).map((s, i) => `${i + 1}. ${s.textContent.trim()}`).join('\n');
+        return `*${k.dataset.nama}*\nKategori: ${k.dataset.kategori}\nEstimasi: ${k.dataset.estimasi}\nBiaya: ${k.dataset.biaya}\n\nPersyaratan:\n${syarat}\n\nInfo lengkap: ${location.origin}${location.pathname}#${k.id}`;
+    };
+
+    daftar.addEventListener('click', async (e) => {
+        const aksi = e.target.closest('[data-aksi]');
+        if (!aksi) return;
+        const k = aksi.closest('.svc-card');
+        if (!k) return;
+
+        switch (aksi.dataset.aksi) {
+            case 'toggle':
+                atur(k, !k.classList.contains('open'));
+                break;
+            case 'fav': {
+                const slug = k.dataset.slug;
+                const baru = !state.fav.has(slug);
+                baru ? state.fav.add(slug) : state.fav.delete(slug);
+                simpan.tulis(KUNCI_FAV, [...state.fav]);
+                segarkanFav();
+                aksi.classList.remove('pop');
+                aksi.offsetHeight;
+                if (baru) aksi.classList.add('pop');
+                toast(baru ? 'Layanan disimpan' : 'Dihapus dari simpanan');
+                if (state.favSaja) perbarui({ animasi: false });
+                break;
+            }
+            case 'salin':
+                toast((await salinTeks(teksLayanan(k).replace(/\*/g, ''))) ? 'Persyaratan disalin' : 'Gagal menyalin');
+                break;
+            case 'bagikan': {
+                const teks = teksLayanan(k);
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title: k.dataset.nama, text: teks });
+                    } catch {
+                        /* dibatalkan pengguna */
+                    }
+                } else {
+                    window.open(`https://wa.me/?text=${encodeURIComponent(teks)}`, '_blank', 'noopener');
+                }
+                break;
+            }
+            case 'cetak':
+                atur(k, true);
+                k.classList.add('cetak');
+                document.body.dataset.cetak = k.id;
+                setTimeout(() => {
+                    window.print();
+                    k.classList.remove('cetak');
+                    delete document.body.dataset.cetak;
+                }, 450);
+                break;
+            case 'reset-centang':
+                $$('input[data-syarat]', k).forEach((c) => (c.checked = false));
+                simpan.tulis(kunciCek(k.dataset.slug), []);
+                segarkanProgres(k);
+                toast('Centang dikosongkan');
+                break;
+        }
+    });
+
+    /* ----- Bayangan toolbar saat menempel di atas ----- */
+    if (toolbar) {
+        const cek = () => toolbar.classList.toggle('stuck', toolbar.getBoundingClientRect().top <= 70 && window.innerWidth > 700);
+        window.addEventListener('scroll', cek, { passive: true });
+        cek();
+    }
+
+    /* ----- Sorot kartu sesuai #hash (mis. /pelayanan#ktp-pemula) ----- */
+    function sorotHash() {
+        const id = decodeURIComponent(window.location.hash.slice(1));
+        const k = id ? kartu.find((x) => x.id === id) : null;
+        if (!k) return;
+        if (k.hidden) resetSemua();
+        atur(k, true);
+        k.classList.add('hl');
+        setTimeout(() => k.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+        setTimeout(() => k.classList.remove('hl'), 3500);
+    }
+    window.addEventListener('hashchange', sorotHash);
+
+    /* ----- Mulai ----- */
+    inputCari.value = state.q;
+    $$('.svc-stats [data-target]').forEach(countUp);
+    segarkanFav();
+    perbarui({ animasi: false });
+    sorotHash();
 }
 
 function siap(fn) {
@@ -210,6 +560,5 @@ siap(() => {
     }
     window.initReveal();
     petaRw();
-    pencarianLayanan();
-    sorotKartu();
+    pelayananInteraktif();
 });

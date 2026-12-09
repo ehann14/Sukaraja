@@ -30,7 +30,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@hasSection('title')@yield('title') | {{ $kel['nama'] }}@else{{ $kel['nama'] }} | Portal Pelayanan Digital @endif</title>
 <meta name="description" content="@yield('description', 'Website resmi Kelurahan Sukaraja, Kecamatan Cicendo, Kota Bandung. Menyediakan informasi pelayanan publik, pengumuman, program pembangunan, data kelurahan, administrasi kependudukan, serta kegiatan masyarakat untuk mewujudkan Sukaraja UNGGUL dan Bandung UTAMA.')">
-<link rel="icon" href="{{ asset('favicon.ico') }}">
+<link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+<link rel="apple-touch-icon" href="{{ asset('images/favicon.png') }}">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 @stack('head')
@@ -40,8 +41,8 @@
 <header>
   <div class="container nav">
     <a href="{{ route('beranda') }}" class="brand">
-      <span class="logo">K</span>
-      <span>{{ $kel['nama'] }}<small>Portal Pelayanan Digital</small></span>
+      <img src="{{ asset('images/logo.png') }}" alt="{{ $kel['nama'] }}" class="brand-logo" width="150" height="43">
+      <span class="brand-sub">Portal Pelayanan<br>Digital</span>
     </a>
     <nav id="nav" aria-label="Menu utama">
       <ul>
