@@ -33,6 +33,7 @@
     ]],
     ['judul' => 'Pelayanan', 'item' => [
       ['admin.layanan.index', 'admin.layanan.*', 'Daftar Pelayanan', 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h7M9 17h7'],
+      ['admin.faq.index', 'admin.faq.*', 'FAQ', 'M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01'],
     ]],
   ];
 @endphp

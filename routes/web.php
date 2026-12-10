@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\LayananController as AdminLayananController;
 use App\Http\Controllers\Admin\PengurusController;
 use App\Http\Controllers\Admin\PetaController;
@@ -54,6 +55,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Sambutan Lurah di Beranda (teks, nama, jabatan, foto)
         Route::get('sambutan', [SambutanController::class, 'edit'])->name('sambutan.edit');
         Route::put('sambutan', [SambutanController::class, 'update'])->name('sambutan.update');
+
+        // Pertanyaan umum (FAQ) di halaman Pelayanan
+        Route::patch('faq/{faq}/aktif', [FaqController::class, 'toggle'])->name('faq.toggle');
+        Route::resource('faq', FaqController::class)->except('show')->parameters(['faq' => 'faq']);
 
         // Popup pengumuman di Beranda (judul, isi, tombol, jadwal tampil)
         Route::get('pengumuman', [PengumumanController::class, 'edit'])->name('pengumuman.edit');

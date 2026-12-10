@@ -208,6 +208,8 @@
     </div>
   </section>
 
+  @include('pages.partials.faq')
+
   {{-- ===== Popup persyaratan ===== --}}
   <div class="svc-modal" id="modal" hidden>
     <div class="svc-modal-bg" data-tutup></div>
