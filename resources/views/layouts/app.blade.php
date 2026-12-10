@@ -21,7 +21,7 @@
     $tautanCepat = $isBeranda
         ? [
             ['label' => 'Pelayanan', 'url' => route('pelayanan')],
-            ['label' => 'Cek Pengajuan', 'url' => route('beranda').'#cek'],
+            ['label' => 'Jam & Lokasi', 'url' => route('beranda').'#lokasi'],
             ['label' => 'Peta RW', 'url' => route('peta-rw')],
         ]
         : collect(array_slice($menu, 1))->map(fn ($item) => ['label' => $item['label'], 'url' => route($item['route'])])->all();
@@ -54,7 +54,8 @@
         @endforeach
       </ul>
     </nav>
-    <div class="nav-cta"><a href="{{ route('beranda') }}#cek" class="btn btn-primary">Cek Pengajuan</a></div>
+    {{-- Tombol "Cek Pengajuan" disembunyikan sementara (fitur belum aktif). --}}
+    <div class="nav-cta"><a href="{{ route('beranda') }}#lokasi" class="btn btn-primary">Jam &amp; Lokasi</a></div>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false">☰</button>
   </div>
 </header>

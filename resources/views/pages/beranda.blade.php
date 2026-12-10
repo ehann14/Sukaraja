@@ -7,10 +7,12 @@
     <div class="container">
       <span class="eyebrow">Portal Resmi Kelurahan</span>
       <h1>Selamat datang di Kelurahan Sukaraja</h1>
-      <p>Akses informasi kelurahan, layanan administrasi, cek pengajuan surat, peta wilayah, dan kanal pengaduan warga dalam satu portal modern.</p>
+      <p>Akses informasi kelurahan, layanan administrasi, peta wilayah, dan kanal pengaduan warga dalam satu portal modern.</p>
       <div class="actions">
         <a href="{{ route('pelayanan') }}" class="btn btn-light">Lihat Pelayanan</a>
-        <a href="{{ route('beranda') }}#cek" class="btn btn-outline">Cek Pengajuan</a>
+        {{-- Tombol Cek Pengajuan disembunyikan sementara.
+        <a href="{{ route('beranda') }}#cek" class="btn btn-outline">Cek Pengajuan</a> --}}
+        <a href="{{ route('beranda') }}#lokasi" class="btn btn-outline">Jam &amp; Lokasi</a>
       </div>
     </div>
   </section>
@@ -127,6 +129,7 @@
     </div>
   </section>
 
+  {{-- Bagian Cek Pengajuan disembunyikan sementara. Aktifkan lagi saat fitur pengajuan selesai:
   <section class="cek" id="cek">
     <div class="container">
       <span class="eyebrow">Cek Pengajuan</span>
@@ -139,6 +142,9 @@
       <div id="hasil"></div>
     </div>
   </section>
+  --}}
+
+  @include('pages.partials.lokasi-kantor')
 @endsection
 
 @push('head')
