@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\LogAktivitasController;
 use App\Http\Controllers\Admin\LayananController as AdminLayananController;
 use App\Http\Controllers\Admin\PengurusController;
 use App\Http\Controllers\Admin\PetaController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\Admin\PerangkatController;
 use App\Http\Controllers\Admin\RwController as AdminRwController;
 use App\Http\Controllers\Admin\SambutanController;
+use App\Http\Controllers\Admin\StatistikController;
 use App\Http\Controllers\Admin\TautanController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\DataKelurahanController;
@@ -17,14 +19,19 @@ use App\Http\Controllers\InformasiController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\PetaRwController;
 use App\Http\Controllers\TentangController;
+use App\Http\Middleware\CatatAktivitasAdmin;
+use App\Http\Middleware\CatatKunjungan;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [BerandaController::class, 'index'])->name('beranda');
-Route::get('/tentang', [TentangController::class, 'index'])->name('tentang');
-Route::get('/informasi', [InformasiController::class, 'index'])->name('informasi');
-Route::get('/data-kelurahan', [DataKelurahanController::class, 'index'])->name('data-kelurahan');
-Route::get('/peta-rw', [PetaRwController::class, 'index'])->name('peta-rw');
-Route::get('/pelayanan', [LayananController::class, 'index'])->name('pelayanan');
+// Halaman publik: setiap kunjungan dicatat untuk statistik (lihat CatatKunjungan).
+Route::middleware(CatatKunjungan::class)->group(function () {
+    Route::get('/', [BerandaController::class, 'index'])->name('beranda');
+    Route::get('/tentang', [TentangController::class, 'index'])->name('tentang');
+    Route::get('/informasi', [InformasiController::class, 'index'])->name('informasi');
+    Route::get('/data-kelurahan', [DataKelurahanController::class, 'index'])->name('data-kelurahan');
+    Route::get('/peta-rw', [PetaRwController::class, 'index'])->name('peta-rw');
+    Route::get('/pelayanan', [LayananController::class, 'index'])->name('pelayanan');
+});
 
 /*
  * Panel admin. Tidak ada tombol login di website publik,
@@ -36,9 +43,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.proses');
     });
 
-    Route::middleware('auth')->group(function () {
+    // Semua perubahan data di panel admin otomatis masuk Log Aktivitas (lihat CatatAktivitasAdmin).
+    Route::middleware(['auth', CatatAktivitasAdmin::class])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+        // Statistik kunjungan website & log aktivitas admin
+        Route::get('statistik', [StatistikController::class, 'index'])->name('statistik.index');
+        Route::delete('statistik', [StatistikController::class, 'bersihkan'])->name('statistik.bersihkan');
+        Route::get('log-aktivitas', [LogAktivitasController::class, 'index'])->name('log.index');
+        Route::delete('log-aktivitas', [LogAktivitasController::class, 'bersihkan'])->name('log.bersihkan');
 
         Route::resource('layanan', AdminLayananController::class)->except('show');
         Route::resource('data', AdminRwController::class)->except('show')->parameters(['data' => 'rw']);

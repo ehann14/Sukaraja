@@ -7,6 +7,7 @@
 <title>@yield('title') | Admin Kelurahan Sukaraja</title>
 <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+@stack('head')
 </head>
 <body>
 @php
@@ -34,6 +35,10 @@
     ['judul' => 'Pelayanan', 'item' => [
       ['admin.layanan.index', 'admin.layanan.*', 'Daftar Pelayanan', 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h7M9 17h7'],
       ['admin.faq.index', 'admin.faq.*', 'FAQ', 'M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01'],
+    ]],
+    ['judul' => 'Pemantauan', 'item' => [
+      ['admin.statistik.index', 'admin.statistik.*', 'Statistik Kunjungan', 'M3 3v18h18M7 15l4-4 3 3 5-6'],
+      ['admin.log.index', 'admin.log.*', 'Log Aktivitas', 'M12 8v4l3 2M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5'],
     ]],
   ];
 @endphp
