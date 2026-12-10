@@ -18,6 +18,7 @@
     ]],
     ['judul' => 'Beranda', 'item' => [
       ['admin.sambutan.edit', 'admin.sambutan.*', 'Sambutan Lurah', 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2zM8 9h8M8 13h5'],
+      ['admin.pengumuman.edit', 'admin.pengumuman.*', 'Pengumuman', 'M3 11v2a1 1 0 001 1h3l5 4V6L7 10H4a1 1 0 00-1 1zM16 8a5 5 0 010 8M19 5a9 9 0 010 14'],
     ]],
     ['judul' => 'Tentang', 'item' => [
       ['admin.perangkat.index', 'admin.perangkat.*', 'Struktur Organisasi', 'M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4'],

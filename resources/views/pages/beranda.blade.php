@@ -152,15 +152,43 @@
 @endpush
 
 @push('scripts')
-<div class="overlay" id="popup">
+@if ($pengumuman)
+<div class="overlay" id="popupPengumuman" role="dialog" aria-modal="true" aria-labelledby="pengumumanJudul" data-versi="{{ $pengumuman->updated_at?->timestamp }}">
   <div class="modal">
     <span class="eyebrow">Pengumuman</span>
-    <h2>Halo, Warga Sukaraja!</h2>
-    <p>Selamat datang di portal resmi Kelurahan Sukaraja. Kami siap membantu Anda mengurus layanan administrasi dengan mudah, cepat, dan transparan. Mari bersama mewujudkan Sukaraja UNGGUL untuk Bandung UTAMA.</p>
+    <h2 id="pengumumanJudul">{{ $pengumuman->judul }}</h2>
+    <p>{!! nl2br(e($pengumuman->isi)) !!}</p>
     <div class="actions">
-      <a href="{{ route('pelayanan') }}" class="btn btn-primary">Lihat Pelayanan</a>
-      <button class="close" id="closePopup" type="button">Tutup</button>
+      @if ($pengumuman->url_tombol_lengkap)
+        <a href="{{ $pengumuman->url_tombol_lengkap }}" class="btn btn-primary" @if (! str_starts_with($pengumuman->url_tombol_lengkap, '/')) target="_blank" rel="noopener" @endif>{{ $pengumuman->teks_tombol ?: 'Selengkapnya' }}</a>
+      @endif
+      <button class="close" id="tutupPengumuman" type="button">Tutup</button>
     </div>
   </div>
 </div>
+<script>
+(() => {
+  const popup = document.getElementById('popupPengumuman');
+  if (!popup) return;
+
+  // Tampil sekali per kunjungan (per tab). Pengumuman yang diubah admin tampil lagi.
+  // Tambahkan ?lihat-pengumuman=1 di alamat Beranda untuk pratinjau tanpa batas itu.
+  const kunci = 'sukaraja.pengumuman.' + popup.dataset.versi;
+  const pratinjau = new URLSearchParams(location.search).has('lihat-pengumuman');
+  let sudah = false;
+  try { sudah = sessionStorage.getItem(kunci) === '1'; } catch (e) {}
+  if (sudah && !pratinjau) return;
+
+  const tutup = () => {
+    popup.classList.remove('show');
+    try { sessionStorage.setItem(kunci, '1'); } catch (e) {}
+  };
+
+  setTimeout(() => popup.classList.add('show'), 600);
+  document.getElementById('tutupPengumuman').addEventListener('click', tutup);
+  popup.addEventListener('click', (e) => { if (e.target === popup) tutup(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutup(); });
+})();
+</script>
+@endif
 @endpush

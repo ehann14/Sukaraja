@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LayananController as AdminLayananController;
 use App\Http\Controllers\Admin\PengurusController;
 use App\Http\Controllers\Admin\PetaController;
+use App\Http\Controllers\Admin\PengumumanController;
 use App\Http\Controllers\Admin\PerangkatController;
 use App\Http\Controllers\Admin\RwController as AdminRwController;
 use App\Http\Controllers\Admin\SambutanController;
@@ -53,6 +54,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Sambutan Lurah di Beranda (teks, nama, jabatan, foto)
         Route::get('sambutan', [SambutanController::class, 'edit'])->name('sambutan.edit');
         Route::put('sambutan', [SambutanController::class, 'update'])->name('sambutan.update');
+
+        // Popup pengumuman di Beranda (judul, isi, tombol, jadwal tampil)
+        Route::get('pengumuman', [PengumumanController::class, 'edit'])->name('pengumuman.edit');
+        Route::put('pengumuman', [PengumumanController::class, 'update'])->name('pengumuman.update');
 
         // Tautan & kanal resmi: Prima Sukaraja, Smartkan, Instagram, WhatsApp, dst.
         Route::patch('tautan/{tautan}/aktif', [TautanController::class, 'toggle'])->name('tautan.toggle');
