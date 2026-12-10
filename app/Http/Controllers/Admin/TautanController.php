@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tautan;
+use App\Support\PerkecilGambar;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -20,6 +20,9 @@ class TautanController extends Controller
 {
     /** Logo disimpan langsung di public/uploads/tautan (tanpa storage:link). */
     private const FOLDER_LOGO = 'uploads/tautan';
+
+    /** Sisi terpanjang logo (px); logo hanya tampil sekitar 44 px. */
+    private const MAKS_SISI_LOGO = 256;
 
     public function index(): View
     {
@@ -134,11 +137,8 @@ class TautanController extends Controller
         if ($request->hasFile('logo')) {
             $this->hapusLogo($lama);
 
-            $file = $request->file('logo');
-            $nama = Str::uuid().'.'.$file->extension();
-            $file->move(public_path(self::FOLDER_LOGO), $nama);
-
-            return self::FOLDER_LOGO.'/'.$nama;
+            // Logo otomatis diperkecil (lihat PerkecilGambar).
+            return PerkecilGambar::simpan($request->file('logo'), self::FOLDER_LOGO, self::MAKS_SISI_LOGO, 85);
         }
 
         if ($request->boolean('hapus_logo')) {
