@@ -96,8 +96,8 @@ dialog::backdrop{background:#0f3d6e99}
 dialog .form-act{justify-content:flex-end;margin-top:20px}
 [hidden]{display:none!important}
 .login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
-.login aside{background:var(--blue);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between}
-.login aside h2{font-size:2.6rem;line-height:1.15;max-width:420px}
+.login aside{background-color:var(--blue);background-image:linear-gradient(100deg,rgba(15,35,100,.88) 0%,rgba(20,50,130,.62) 50%,rgba(29,78,216,.22) 100%),url('../images/hero.jpg');background-size:cover;background-position:center;background-repeat:no-repeat;color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between}
+.login aside h2{font-size:2.6rem;line-height:1.15;max-width:420px;text-shadow:0 2px 12px rgba(0,0,0,.25)}
 .login section{display:grid;place-items:center;padding:24px;background:#fff}
 .login form{width:100%;max-width:360px}
 @media(max-width:960px){.dash{grid-template-columns:1fr}}
