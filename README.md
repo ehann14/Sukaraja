@@ -114,7 +114,7 @@ Alternatif: impor file `kelurahan_db.sql` (hasil ekspor phpMyAdmin) ke database 
 
 ### Akun admin
 
-Login memakai **username** dan password di **http://localhost:8000/admin/login**. Tidak ada tombol login di website publik, admin masuk lewat alamat tersebut.
+Login memakai **username** dan password di. Tidak ada tombol login di website publik, admin masuk lewat alamat tersebut.
 
 Buat akun admin lewat tinker:
 
@@ -264,10 +264,10 @@ Pastikan folder `public/uploads` dapat ditulis oleh web server. Sebelum rilis, g
 ## Tim
 
 Dikembangkan oleh tim 4 orang.
-Fabian Naufal Raffasha
-Muhamad Ferhan Pratama Sodikin
-Puspa Anjani
-Shalma Noor Alifa
+Fabian Naufal Raffasha,
+Muhamad Ferhan Pratama Sodikin,
+Puspa Anjani,
+Shalma Noor Alifa.
 
 ## Lisensi
 
