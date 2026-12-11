@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\KinerjaController;
 use App\Http\Controllers\Admin\LogAktivitasController;
 use App\Http\Controllers\Admin\LayananController as AdminLayananController;
 use App\Http\Controllers\Admin\PengurusController;
@@ -69,6 +70,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Sambutan Lurah di Beranda (teks, nama, jabatan, foto)
         Route::get('sambutan', [SambutanController::class, 'edit'])->name('sambutan.edit');
         Route::put('sambutan', [SambutanController::class, 'update'])->name('sambutan.update');
+
+        // Keseluruhan Performa di Beranda (indikator & nilai persen)
+        Route::get('kinerja', [KinerjaController::class, 'edit'])->name('kinerja.edit');
+        Route::put('kinerja', [KinerjaController::class, 'update'])->name('kinerja.update');
 
         // Pertanyaan umum (FAQ) di halaman Pelayanan
         Route::patch('faq/{faq}/aktif', [FaqController::class, 'toggle'])->name('faq.toggle');

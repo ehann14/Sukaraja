@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kinerja;
 use App\Models\Layanan;
 use App\Models\Pengumuman;
 use App\Models\Perangkat;
+use App\Models\Rw;
 use App\Models\Sambutan;
 use Illuminate\Contracts\View\View;
 
@@ -26,8 +28,8 @@ class BerandaController extends Controller
     ];
 
     /**
-     * Statistik & kinerja masih SEMENTARA (Milestone 3: tampilan saja).
-     * Struktur organisasi sudah diambil dari tabel `perangkats`.
+     * Statistik Penduduk dihitung dari data RW (sama dengan halaman Data Kelurahan).
+     * Keseluruhan Performa diatur dari admin (menu "Performa Layanan").
      */
     public function index(): View
     {
@@ -44,21 +46,35 @@ class BerandaController extends Controller
             'sambutan' => $sambutan?->aktif ? $sambutan : null,
             'lurah' => $perangkat->get(1)?->first(),
             'layananUtama' => $this->layananUtama(),
-            'statistik' => [
-                ['label' => 'Penduduk', 'nilai' => 0],
-                ['label' => 'Kepala Keluarga', 'nilai' => 0],
-                ['label' => 'RW', 'nilai' => 0],
-                ['label' => 'RT', 'nilai' => 0],
-            ],
-            'kinerja' => [
-                ['label' => 'Pelayanan', 'nilai' => 0],
-                ['label' => 'Pemerintahan', 'nilai' => 0],
-                ['label' => 'Sosial', 'nilai' => 0],
-                ['label' => 'Ekonomi', 'nilai' => 0],
-                ['label' => 'Pembangunan', 'nilai' => 0],
-            ],
+            'statistik' => $this->statistik(),
+            'kinerja' => $this->kinerja(),
             'perangkat' => $perangkat,
         ]);
+    }
+
+    /** @return array<int, array{label: string, nilai: int}> */
+    private function statistik(): array
+    {
+        $daftar = Rw::withCount('rts')->get();
+
+        return [
+            ['label' => 'Penduduk', 'nilai' => (int) $daftar->sum('laki_laki') + (int) $daftar->sum('perempuan')],
+            ['label' => 'Kepala Keluarga', 'nilai' => (int) $daftar->sum('kk')],
+            ['label' => 'RW', 'nilai' => $daftar->count()],
+            ['label' => 'RT', 'nilai' => (int) $daftar->sum('rts_count')],
+        ];
+    }
+
+    /** @return array<int, array{label: string, nilai: int}> */
+    private function kinerja(): array
+    {
+        // Aman bila tabel `kinerjas` belum dimigrasi.
+        $baris = rescue(fn () => Kinerja::urut()->get(), collect(), false);
+
+        return $baris->map(fn (Kinerja $item) => [
+            'label' => $item->label,
+            'nilai' => max(0, min(100, $item->nilai)),
+        ])->all();
     }
 
     /** @return \Illuminate\Support\Collection<int, array<string, mixed>> */
