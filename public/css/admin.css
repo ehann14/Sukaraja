@@ -122,3 +122,16 @@ textarea.tall{min-height:260px}
 .logoedit{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:16px;border:2px dashed #cbd5e1;border-radius:14px}
 .logoprev{width:150px;height:90px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;flex:none}
 .logoprev.ph{display:grid;place-items:center;background:#dbeafe;color:var(--blue);font-weight:800}
+
+/* Sidebar bisa ditampilkan / disembunyikan penuh di desktop (tombol ☰ di top bar) */
+@media(min-width:821px){.tutup .side{transform:translateX(-100%);box-shadow:none}.tutup .main{margin-left:0}}
+.tanpa-anim .side,.tanpa-anim .main{transition:none!important}
+
+/* Grup menu sidebar yang bisa dilipat (klik judul grup) */
+.side nav .grup{display:flex;flex-direction:column;gap:4px}
+.side nav .grp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer;transition:color .15s}
+.side nav .grp:hover{color:#fff}
+.side nav .grp .chev{width:14px;height:14px;stroke-width:2.4;transition:transform .2s}
+.side nav .grup.lipat .grp .chev{transform:rotate(-90deg)}
+.side nav .grp-items{display:flex;flex-direction:column;gap:4px}
+.side nav .grup.lipat .grp-items{display:none}

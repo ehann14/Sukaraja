@@ -1,11 +1,65 @@
 const b = document.body;
+const KUNCI = 'sukaraja.sidebar';
+const tombolMenu = document.getElementById('menu');
+const desktop = () => window.innerWidth > 820;
 
-// Sidebar: buka di HP, lipat di desktop
-document.getElementById('menu')?.addEventListener('click', () => {
-  b.classList.toggle(window.innerWidth <= 820 ? 'open' : 'mini');
+// Sidebar: di desktop ditampilkan / disembunyikan penuh (pilihan diingat),
+// di HP dibuka sebagai panel geser.
+const catatAria = () => {
+  const terbuka = desktop() ? !b.classList.contains('tutup') : b.classList.contains('open');
+  tombolMenu?.setAttribute('aria-expanded', String(terbuka));
+};
+
+// Pulihkan pilihan terakhir tanpa animasi supaya tidak berkedip saat pindah halaman.
+try {
+  if (desktop() && localStorage.getItem(KUNCI) === 'tutup') {
+    b.classList.add('tanpa-anim', 'tutup');
+    requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove('tanpa-anim')));
+  }
+} catch (e) {}
+catatAria();
+
+tombolMenu?.addEventListener('click', () => {
+  if (desktop()) {
+    const tertutup = b.classList.toggle('tutup');
+    try { localStorage.setItem(KUNCI, tertutup ? 'tutup' : 'buka'); } catch (e) {}
+  } else {
+    b.classList.toggle('open');
+  }
+  catatAria();
 });
+
 document.querySelector('.main')?.addEventListener('click', (e) => {
-  if (!e.target.closest('#menu')) b.classList.remove('open');
+  if (!e.target.closest('#menu')) {
+    b.classList.remove('open');
+    catatAria();
+  }
+});
+window.addEventListener('resize', catatAria);
+
+// Grup menu sidebar bisa dilipat (klik judul grup). Pilihan diingat per grup.
+// Grup yang berisi halaman yang sedang dibuka selalu terbuka.
+const KUNCI_GRUP = 'sukaraja.menu.lipat';
+let terlipat = [];
+try { terlipat = JSON.parse(localStorage.getItem(KUNCI_GRUP) || '[]'); } catch (e) {}
+
+const aturGrup = (grup, lipat) => {
+  grup.classList.toggle('lipat', lipat);
+  grup.querySelector('.grp')?.setAttribute('aria-expanded', String(!lipat));
+};
+
+document.querySelectorAll('.side .grup').forEach((grup) => {
+  const aktif = grup.dataset.aktif === '1';
+  aturGrup(grup, !aktif && terlipat.includes(grup.dataset.grup));
+
+  grup.querySelector('.grp')?.addEventListener('click', () => {
+    const lipat = !grup.classList.contains('lipat');
+    aturGrup(grup, lipat);
+
+    terlipat = terlipat.filter((k) => k !== grup.dataset.grup);
+    if (lipat) terlipat.push(grup.dataset.grup);
+    try { localStorage.setItem(KUNCI_GRUP, JSON.stringify(terlipat)); } catch (e) {}
+  });
 });
 
 // Pencarian di halaman daftar

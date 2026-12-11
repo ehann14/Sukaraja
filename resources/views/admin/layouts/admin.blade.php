@@ -53,13 +53,27 @@
   <nav>
     @foreach ($menu as $grup)
       @if ($grup['judul'])
-        <div class="grp">{{ $grup['judul'] }}</div>
+        {{-- Grup bisa dilipat. Grup yang berisi halaman aktif selalu terbuka. --}}
+        <div class="grup" data-grup="{{ \Illuminate\Support\Str::slug($grup['judul']) }}" data-aktif="{{ collect($grup['item'])->contains(fn ($it) => request()->routeIs($it[1])) ? '1' : '0' }}">
+          <button type="button" class="grp" aria-expanded="true">
+            <span>{{ $grup['judul'] }}</span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="grp-items">
+            @foreach ($grup['item'] as [$route, $pola, $label, $ikon])
+              <a href="{{ route($route) }}" title="{{ $label }}" @class(['on' => request()->routeIs($pola)])>
+                <svg viewBox="0 0 24 24"><path d="{{ $ikon }}"/></svg><span>{{ $label }}</span>
+              </a>
+            @endforeach
+          </div>
+        </div>
+      @else
+        @foreach ($grup['item'] as [$route, $pola, $label, $ikon])
+          <a href="{{ route($route) }}" title="{{ $label }}" @class(['on' => request()->routeIs($pola)])>
+            <svg viewBox="0 0 24 24"><path d="{{ $ikon }}"/></svg><span>{{ $label }}</span>
+          </a>
+        @endforeach
       @endif
-      @foreach ($grup['item'] as [$route, $pola, $label, $ikon])
-        <a href="{{ route($route) }}" title="{{ $label }}" @class(['on' => request()->routeIs($pola)])>
-          <svg viewBox="0 0 24 24"><path d="{{ $ikon }}"/></svg><span>{{ $label }}</span>
-        </a>
-      @endforeach
     @endforeach
   </nav>
   <form method="POST" action="{{ route('admin.logout') }}">
