@@ -31,6 +31,7 @@ class CatatAktivitasAdmin
         'pengurus' => 'Pengurus RT/RW',
         'statistik' => 'Statistik Kunjungan',
         'log' => 'Log Aktivitas',
+        'blokir-ip' => 'Blokir IP',
     ];
 
     public function handle(Request $request, Closure $next): Response
@@ -90,7 +91,7 @@ class CatatAktivitasAdmin
                 $bagian[] = strtoupper(class_basename($param)).' '.sprintf('%02d', (int) $nomor);
             }
 
-            foreach (['nama', 'judul', 'pertanyaan', 'nama_ketua'] as $kolom) {
+            foreach (['nama', 'judul', 'pertanyaan', 'nama_ketua', 'ip'] as $kolom) {
                 $nilai = $param->getAttribute($kolom);
 
                 if (filled($nilai)) {

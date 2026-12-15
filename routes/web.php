@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BlokirIpController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\KinerjaController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\InformasiController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\PetaRwController;
 use App\Http\Controllers\TentangController;
+use App\Http\Middleware\BlokirIpLogin;
 use App\Http\Middleware\CatatAktivitasAdmin;
 use App\Http\Middleware\CatatKunjungan;
 use Illuminate\Support\Facades\Route;
@@ -39,9 +41,10 @@ Route::middleware(CatatKunjungan::class)->group(function () {
  * admin masuk langsung lewat tautan /admin/login.
  */
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::middleware('guest')->group(function () {
+    // BlokirIpLogin: IP yang gagal login 3 kali ditolak di halaman & proses login.
+    Route::middleware([BlokirIpLogin::class, 'guest'])->group(function () {
         Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.proses');
+        Route::post('/login', [AuthController::class, 'login'])->name('login.proses');
     });
 
     // Semua perubahan data di panel admin otomatis masuk Log Aktivitas (lihat CatatAktivitasAdmin).
@@ -53,6 +56,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('statistik', [StatistikController::class, 'index'])->name('statistik.index');
         Route::delete('statistik', [StatistikController::class, 'bersihkan'])->name('statistik.bersihkan');
         Route::get('log-aktivitas', [LogAktivitasController::class, 'index'])->name('log.index');
+
+        // IP yang diblokir karena gagal login; hanya admin yang bisa membuka blokirnya
+        Route::get('blokir-ip', [BlokirIpController::class, 'index'])->name('blokir-ip.index');
+        Route::delete('blokir-ip/{blokirIp}', [BlokirIpController::class, 'destroy'])->name('blokir-ip.destroy');
         Route::delete('log-aktivitas', [LogAktivitasController::class, 'bersihkan'])->name('log.bersihkan');
 
         Route::resource('layanan', AdminLayananController::class)->except('show');
