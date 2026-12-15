@@ -42,6 +42,9 @@
       ['admin.log.index', 'admin.log.*', 'Log Aktivitas', 'M12 8v4l3 2M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5'],
       ['admin.blokir-ip.index', 'admin.blokir-ip.*', 'IP Diblokir', 'M12 2l8 3v6c0 5-3.5 9.5-8 11-4.5-1.5-8-6-8-11V5zM9 12l2 2 4-4'],
     ]],
+    ['judul' => 'Akun', 'item' => [
+      ['admin.akun.password.edit', 'admin.akun.*', 'Ganti Password', 'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4'],
+    ]],
   ];
 @endphp
 <aside class="side">

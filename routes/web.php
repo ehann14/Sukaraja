@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AkunController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BlokirIpController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -56,6 +57,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('statistik', [StatistikController::class, 'index'])->name('statistik.index');
         Route::delete('statistik', [StatistikController::class, 'bersihkan'])->name('statistik.bersihkan');
         Route::get('log-aktivitas', [LogAktivitasController::class, 'index'])->name('log.index');
+
+        // Ganti password akun admin yang sedang login (dibatasi 5 percobaan per menit)
+        Route::get('akun/password', [AkunController::class, 'edit'])->name('akun.password.edit');
+        Route::put('akun/password', [AkunController::class, 'update'])->middleware('throttle:5,1')->name('akun.password.update');
 
         // IP yang diblokir karena gagal login; hanya admin yang bisa membuka blokirnya
         Route::get('blokir-ip', [BlokirIpController::class, 'index'])->name('blokir-ip.index');

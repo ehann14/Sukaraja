@@ -32,6 +32,7 @@ class CatatAktivitasAdmin
         'statistik' => 'Statistik Kunjungan',
         'log' => 'Log Aktivitas',
         'blokir-ip' => 'Blokir IP',
+        'akun' => 'Akun Admin',
     ];
 
     public function handle(Request $request, Closure $next): Response
