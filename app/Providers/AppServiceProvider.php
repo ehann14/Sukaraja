@@ -6,7 +6,10 @@ use App\Models\LogAktivitas;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,6 +27,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Batas akses halaman publik per IP (dipakai route lewat 'throttle:publik').
+        // Dua lapis: stabil per menit, dan lonjakan singkat (khas bot / scraper / banjir request).
+        // Pengunjung biasa jauh di bawah batas ini; lewat batas => halaman 429 (errors/429.blade.php).
+        RateLimiter::for('publik', fn (Request $request) => [
+            Limit::perMinute(120)->by('menit:'.$request->ip()),
+            Limit::perSecond(15, 10)->by('lonjakan:'.$request->ip()),
+        ]);
+
         // Log aktivitas masuk/keluar panel admin.
         // Dibatasi pada route login/logout supaya pemulihan sesi "ingat saya" tidak ikut tercatat.
         Event::listen(Login::class, function (Login $event): void {

@@ -27,8 +27,10 @@ use App\Http\Middleware\CatatAktivitasAdmin;
 use App\Http\Middleware\CatatKunjungan;
 use Illuminate\Support\Facades\Route;
 
-// Halaman publik: setiap kunjungan dicatat untuk statistik (lihat CatatKunjungan).
-Route::middleware(CatatKunjungan::class)->group(function () {
+// Halaman publik: dibatasi per IP (throttle:publik, lihat AppServiceProvider)
+// lalu setiap kunjungan dicatat untuk statistik (lihat CatatKunjungan).
+// Throttle di depan, jadi request yang ditolak tidak ikut tercatat di database.
+Route::middleware(['throttle:publik', CatatKunjungan::class])->group(function () {
     Route::get('/', [BerandaController::class, 'index'])->name('beranda');
     Route::get('/tentang', [TentangController::class, 'index'])->name('tentang');
     Route::get('/informasi', [InformasiController::class, 'index'])->name('informasi');

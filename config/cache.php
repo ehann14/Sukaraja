@@ -19,6 +19,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Cache Store untuk Rate Limiter
+    |--------------------------------------------------------------------------
+    |
+    | Hitungan rate limit (lihat AppServiceProvider) disimpan di store ini.
+    | Memakai "file" supaya banjir request tidak membebani tabel cache di database.
+    |
+    */
+
+    'limiter' => env('CACHE_LIMITER', 'file'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------
     |
