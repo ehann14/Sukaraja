@@ -2,7 +2,7 @@
 
 Website resmi **Kelurahan Sukaraja**, Kecamatan Cicendo, Kota Bandung: portal informasi dan pelayanan publik, lengkap dengan panel admin agar pegawai kelurahan bisa memperbarui data tanpa menyentuh kode.
 
-> **Status:** dalam pengembangan. Desain dimigrasikan dari prototipe HTML statis ke Laravel. Lihat [Status fitur](#status-fitur).
+> **Status:** dalam pengembangan. Desain dimigrasikan dari prototipe HTML statis ke Laravel. Lihat [Status fitur](#status-fitur) dan [Masalah yang diketahui](#masalah-yang-diketahui).
 
 ## Fitur
 
@@ -27,7 +27,8 @@ Menu dikelompokkan sesuai halaman website yang dikelolanya:
 | Informasi | Tautan & Kanal |
 | Data & Peta RW | Data Kelurahan (per RW), Pengurus RT/RW, Peta Wilayah RW |
 | Pelayanan | Daftar Pelayanan, FAQ |
-| Pemantauan | Statistik Kunjungan, Log Aktivitas |
+| Pemantauan | Statistik Kunjungan, Log Aktivitas, IP Diblokir |
+| Akun | Ganti Password |
 
 Kemudahan di panel admin:
 
@@ -35,6 +36,16 @@ Kemudahan di panel admin:
 * Tiap grup menu bisa dilipat dengan mengklik judul grupnya (BERANDA, TENTANG, dan seterusnya). Grup yang berisi halaman aktif selalu terbuka.
 * Setiap tambah, ubah, dan hapus data otomatis tercatat di **Log Aktivitas**.
 * Kunjungan website dicatat (tanpa bot dan tanpa admin yang sedang login) dan bisa dilihat di **Statistik Kunjungan**.
+
+## Keamanan
+
+* **Blokir IP otomatis**: IP yang gagal login 3 kali berturut-turut (dalam 60 menit) diblokir dari halaman login. Admin yang sudah login tidak terkunci. Buka blokir lewat menu **IP Diblokir** atau `php artisan ip:buka`.
+* **Ganti password**: minimal 12 karakter, wajib huruf besar, huruf kecil, angka, dan simbol, tidak boleh mengandung username atau kata umum. Setelah diganti, perangkat lain otomatis keluar. Dibatasi 5 percobaan per menit.
+* **Pembatasan akses halaman publik**: 120 permintaan per menit per IP, dengan batas lonjakan 15 per detik.
+* Sesi diregenerasi saat login dan logout. Semua input divalidasi di server. Upload foto/logo hanya JPG, PNG, WEBP maksimal 2 MB dan disimpan ulang (diperkecil) oleh GD.
+* Tautan yang diinput admin hanya boleh berawalan `http://` atau `https://`.
+* Semua tambah, ubah, hapus, serta percobaan login tercatat di **Log Aktivitas** (password tidak pernah dicatat).
+* Saat ini semua akun yang bisa login memiliki akses penuh. Belum ada peran `admin` dan `editor` terpisah.
 
 ## Teknologi
 
@@ -114,7 +125,7 @@ Alternatif: impor file `kelurahan_db.sql` (hasil ekspor phpMyAdmin) ke database 
 
 ### Akun admin
 
-Login memakai **username** dan password di. Tidak ada tombol login di website publik, admin masuk lewat alamat tersebut.
+Login di **http://localhost:8000/admin/login** memakai **username** (bukan email) dan password. Tidak ada tombol login di website publik, admin masuk lewat alamat tersebut.
 
 Buat akun admin lewat tinker:
 
@@ -131,7 +142,7 @@ App\Models\User::create([
 ]);
 ```
 
-> Tabel `users` harus punya kolom `username` (sudah ada di `kelurahan_db.sql`). Jangan pernah meng-commit file `.env`, dan jangan memakai password contoh di server produksi.
+> Tabel `users` harus punya kolom `username`. Kolom ini **belum ada di migrasi** (lihat [Masalah yang diketahui](#masalah-yang-diketahui)), jadi tambahkan manual atau impor `kelurahan_db.sql` bila ada. Password harus memenuhi aturan di bagian [Keamanan](#keamanan). Jangan pernah meng-commit file `.env`, dan jangan memakai password contoh di server produksi.
 
 ## Perintah yang sering dipakai
 
@@ -143,6 +154,7 @@ App\Models\User::create([
 | `php artisan migrate` | Menjalankan migrasi database |
 | `php artisan db:seed` | Mengisi data awal (layanan, struktur organisasi, rekap) |
 | `php artisan optimize:clear` | Membersihkan cache config, route, dan view |
+| `php artisan ip:buka {ip}` | Membuka blokir satu IP (`--semua` untuk semua IP) |
 | `php artisan test` | Menjalankan semua tes |
 | `./vendor/bin/pint` | Merapikan gaya kode PHP |
 
@@ -152,7 +164,8 @@ App\Models\User::create([
 app/
 ├── Http/Controllers/        Controller halaman publik (Beranda, Tentang, Informasi, ...)
 ├── Http/Controllers/Admin/  Controller panel admin (Sambutan, Kinerja, Rw, Layanan, ...)
-├── Http/Middleware/         CatatKunjungan, CatatAktivitasAdmin
+├── Http/Middleware/         CatatKunjungan, CatatAktivitasAdmin, BlokirIpLogin
+├── Console/Commands/        Perintah artisan (ip:buka)
 ├── Models/                  Model Eloquent (Rw, Rt, Layanan, Kinerja, Sambutan, ...)
 └── Support/                 Helper (foto pengurus, batas wilayah peta, perkecil gambar)
 database/
@@ -224,27 +237,42 @@ Foto yang diunggah admin disimpan langsung di `public/uploads/pengurus`, jadi **
 | Kelola layanan, FAQ, data RW, pengurus RT/RW, peta wilayah | Selesai |
 | Kelola sambutan, pengumuman, struktur organisasi, tautan | Selesai |
 | Statistik kunjungan dan log aktivitas | Selesai |
+| Ganti password, blokir IP otomatis, dan pembatasan akses | Selesai |
+| Peran `admin` dan `editor` terpisah | Belum |
+| Form Kontak | Belum |
 | Cek Pengajuan (status surat dengan nomor pengajuan) | Belum, bagiannya disembunyikan sementara di Beranda |
 | Tes otomatis (Pest) | Belum, baru tes contoh bawaan |
 | Deploy ke server | Belum |
 
 ## Deploy (ringkas)
 
-Pengaturan minimal untuk produksi:
+Pengaturan minimal di `.env` server (lihat `.env.production`):
 
 ```env
 APP_ENV=production
 APP_DEBUG=false
+APP_URL=https://domain-anda
+LOG_LEVEL=warning
+SESSION_SECURE_COOKIE=true
+SESSION_ENCRYPT=true
+DB_USERNAME=user_khusus_aplikasi   # jangan memakai root
+DB_PASSWORD=password-kuat
 ```
 
 ```bash
 composer install --no-dev --optimize-autoloader
+php artisan key:generate           # buat key baru di server, jangan salin dari lokal
 npm ci && npm run build
 php artisan migrate --force
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 
-Pastikan folder `public/uploads` dapat ditulis oleh web server. Sebelum rilis, ganti password admin awal dan pastikan backup database berjalan. Jangan pernah menjalankan `migrate:fresh` di produksi.
+Catatan produksi:
+
+* Folder `public/uploads` harus dapat ditulis web server, tetapi **tidak boleh menjalankan PHP** (blokir lewat `.htaccess` atau konfigurasi nginx).
+* Di belakang Cloudflare atau proxy, isi `TRUSTED_PROXIES` supaya IP pengunjung terbaca benar (penting untuk pembatasan akses dan blokir IP). Di hosting biasa, biarkan kosong.
+* Aktifkan HTTPS sebelum membuka `/admin/login`.
+* Sebelum rilis, ganti password admin awal dan pastikan backup database berjalan. Jangan pernah menjalankan `migrate:fresh` di produksi.
 
 ## Masalah umum
 
@@ -259,7 +287,16 @@ Pastikan folder `public/uploads` dapat ditulis oleh web server. Sebelum rilis, g
 | Perubahan CSS/JS admin tidak terlihat | Tekan **Ctrl + F5** (cache browser) |
 | Perubahan `.env` tidak terbaca | Jalankan `php artisan config:clear` |
 | Login admin gagal | Login memakai **username**, bukan email. Pastikan akunnya sudah dibuat dan kolom `username` ada di tabel `users` |
+| Muncul halaman "IP diblokir" saat login | Admin lain yang sudah login membuka lewat menu **IP Diblokir**, atau jalankan `php artisan ip:buka {ip}` di server |
+| Upload foto atau peta RW error 500 di server Linux | Pastikan nama folder `app/Support` dan `app/Console` berawalan huruf besar (lihat [Masalah yang diketahui](#masalah-yang-diketahui)) |
 | `composer setup` gagal | Cek versi PHP (`php -v`), harus 8.3 atau lebih baru, dan pastikan MySQL sudah berjalan |
+
+## Masalah yang diketahui
+
+* **Nama folder huruf kecil.** Folder `app/support` dan `app/console` harus diganti menjadi `app/Support` dan `app/Console` agar cocok dengan namespace. Di Linux (hosting) kelas tidak ditemukan, sehingga upload foto/logo, peta RW, dan perintah `ip:buka` gagal. Di Windows tidak terlihat.
+* **Kolom `users.username` belum ada di migrasi** dan belum ada seeder akun admin, sehingga `migrate:fresh` menghasilkan database yang tidak bisa dipakai login sampai kolom ditambah manual.
+* Tes otomatis baru berupa tes contoh bawaan.
+* Blokir IP bersifat permanen sampai dibuka admin. IP yang dipakai bersama (kantor, WiFi umum) bisa ikut terblokir.
 
 ## Tim
 
