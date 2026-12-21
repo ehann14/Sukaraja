@@ -35,7 +35,15 @@
 <meta name="description" content="@yield('description', 'Website resmi Kelurahan Sukaraja, Kecamatan Cicendo, Kota Bandung. Menyediakan informasi pelayanan publik, pengumuman, program pembangunan, data kelurahan, administrasi kependudukan, serta kegiatan masyarakat untuk mewujudkan Sukaraja UNGGUL dan Bandung UTAMA.')">
 <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('images/favicon.png') }}">
+@if (request()->routeIs('beranda'))
+<link rel="preload" as="image" href="{{ asset('images/hero.jpg') }}" fetchpriority="high">
+@endif
+@if (\Illuminate\Support\Facades\Vite::isRunningHot())
 @vite(['resources/css/app.css', 'resources/js/app.js'])
+@else
+<style>{!! \Illuminate\Support\Facades\Vite::content('resources/css/app.css') !!}</style>
+@vite('resources/js/app.js')
+@endif
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 @stack('head')
 </head>
