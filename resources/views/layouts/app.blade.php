@@ -49,6 +49,7 @@
 </head>
 <body data-halaman="@yield('halaman')">
 
+@include('partials.pembuka')
 @include('partials.loading')
 
 <header>
