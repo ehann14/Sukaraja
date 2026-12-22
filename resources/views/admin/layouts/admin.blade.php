@@ -10,6 +10,8 @@
 @stack('head')
 </head>
 <body>
+
+@include('partials.loading')
 @php
   // Menu dikelompokkan sesuai halaman website yang dikelolanya.
   // Format item: [route, pola route aktif, label, ikon]

@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 </head>
 <body class="login">
+
+@include('partials.loading')
 <aside>
   <div class="brand">
     <div class="brand-card"><img src="{{ asset('images/logo.png') }}" alt="Kelurahan Sukaraja" class="brand-full"></div>

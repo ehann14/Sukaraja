@@ -49,6 +49,8 @@
 </head>
 <body data-halaman="@yield('halaman')">
 
+@include('partials.loading')
+
 <header>
   <div class="container nav">
     <a href="{{ route('beranda') }}" class="brand">
