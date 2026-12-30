@@ -3,7 +3,7 @@
 @section('title', 'Peta RW')
 
 @push('head')
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
   <style>
     #areaPeta{scroll-margin-top:84px;margin-top:8px}
     .peta-bar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
@@ -141,7 +141,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 <script>
   (() => {
     const wadah = document.getElementById('peta');

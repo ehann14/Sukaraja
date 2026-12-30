@@ -58,7 +58,7 @@
     </form>
   </div>
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
   <style>
     .titik-batas{width:22px;height:22px;border-radius:50%;background:#1d4ed8;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:grab;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
     .titik-batas.pilih{background:#0f172a !important;transform:scale(1.25);box-shadow:0 0 0 3px #facc15}
@@ -66,7 +66,7 @@
     .label-lain{background:rgba(255,255,255,.92);border:0;box-shadow:0 2px 8px rgba(15,23,42,.25);font-weight:700;color:#1e3a8a;padding:2px 8px}
     .label-lain::before{display:none}
   </style>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
   <script>
     (() => {
       const wadah = document.getElementById('petaAdmin');

@@ -120,11 +120,11 @@
     </form>
   </div>
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
   <style>
     .titik-batas{width:14px;height:14px;border-radius:50%;background:#1d4ed8;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:grab}
   </style>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
   <script>
     (() => {
       const wadah = document.getElementById('petaAdmin');
