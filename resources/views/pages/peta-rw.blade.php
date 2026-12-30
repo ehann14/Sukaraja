@@ -17,11 +17,68 @@
     .rw-label.on{background:#1e3a8a;color:#fff;font-size:1rem;padding:4px 12px}
     .tetangga{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:.92rem;color:var(--muted)}
     .tetangga .chip{font-family:inherit}
-    @media(max-width:720px){#peta{height:380px}}
+    .lokasi-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .lokasi-bar .chip{font-family:inherit;display:inline-flex;align-items:center;gap:8px}
+    .titik{width:12px;height:12px;border-radius:50%;display:inline-block}
+    .pin-kelurahan{background:#1d4ed8;--w:#1d4ed8}
+    .pin-puskesmas{background:#059669;--w:#059669}
+    .penanda{position:relative;width:48px;height:56px;filter:drop-shadow(0 4px 6px rgba(15,23,42,.35));transition:transform .15s}
+    .penanda:hover{transform:translateY(-3px)}
+    .penanda-bulat{position:relative;z-index:1;box-sizing:border-box;width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid var(--w);display:flex;align-items:center;justify-content:center}
+    .penanda-bulat img{width:34px;height:34px;max-width:none}
+    .penanda-bulat svg{width:32px;height:32px}
+    .penanda::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);border:8px solid transparent;border-top:12px solid var(--w);border-bottom:0}
+    .penanda-nama{position:absolute;top:60px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--w);color:#fff;font-size:11px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.3)}
+    .peta-wadah{position:relative;margin-top:16px}
+    .peta-wadah #peta{margin-top:0}
+    .info-tempat{position:absolute;z-index:1;top:12px;bottom:12px;left:58px;width:320px;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.3);color:#334155;font-size:.9rem}
+    .info-tempat[hidden]{display:none}
+    .info-kepala{height:110px;background:var(--w) center/cover no-repeat}
+    .info-tutup{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:20px;line-height:1;cursor:pointer}
+    .info-isi{padding:14px 16px 16px}
+    .info-isi h3{margin:0 0 2px;font-size:1.15rem;color:#0f172a}
+    .info-status{font-weight:700;margin:6px 0 12px}
+    .info-status.buka{color:#047857}
+    .info-status.tutup{color:#b91c1c}
+    .info-aksi{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #e2e8f0}
+    .info-aksi a,.info-aksi button{font:inherit;font-weight:600;font-size:.85rem;padding:8px 14px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#1d4ed8;text-decoration:none;cursor:pointer}
+    .info-aksi a.utama{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+    .info-baris{padding:10px 0;border-bottom:1px solid #f1f5f9}
+    .info-baris small{display:block;color:#64748b;font-weight:700;margin-bottom:2px}
+    .info-jam{display:flex;justify-content:space-between}
+    .info-jam.ini{font-weight:700;color:#0f172a}
+    @media(max-width:720px){
+      #peta{height:460px}
+      .info-tempat{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:62%}
+      .info-kepala{height:56px}
+    }
   </style>
 @endpush
 
 @section('content')
+  @php
+    // Kantor kelurahan memakai jam layanan website bila 'jam' dikosongkan
+    $jamKantor = [];
+    foreach (config('kelurahan.jam_layanan', []) as $j) {
+        foreach ($j['hari'] as $h) {
+            if ($j['buka'] && $j['tutup']) {
+                $jamKantor[$h] = [$j['buka'], $j['tutup']];
+            }
+        }
+    }
+    // Nomor kelurahan diambil dari tautan WhatsApp yang diisi admin (tabel `tautans`)
+    $waUrl = \App\Models\Tautan::urlJenis('whatsapp');
+    $waNomor = preg_match('~wa\.me/(\d+)~', (string) $waUrl, $cocok) ? preg_replace('/^62/', '0', $cocok[1]) : null;
+
+    $lokasiPenting = collect(config('kelurahan.lokasi_penting', []))->map(fn ($t) => array_merge($t, [
+        'jam' => $t['jam'] ?? $jamKantor,
+        'foto' => empty($t['foto']) ? null : asset($t['foto']),
+    ], $t['jenis'] === 'kelurahan' ? [
+        'telepon' => $waNomor,
+        'whatsapp' => $waNomor ? $waUrl : null,
+    ] : []))->values();
+  @endphp
+
   <section class="page-hero">
     <div class="container">
       <span class="eyebrow">Peta Wilayah</span>
@@ -44,7 +101,12 @@
           </div>
         </div>
 
-        <div id="peta" role="region" aria-label="Peta batas wilayah RW"></div>
+        <div class="lokasi-bar" id="lokasiBar"></div>
+
+        <div class="peta-wadah">
+          <div id="peta" role="region" aria-label="Peta batas wilayah RW, kantor kelurahan, dan puskesmas"></div>
+          <aside class="info-tempat" id="infoTempat" aria-live="polite" hidden></aside>
+        </div>
         <div class="tetangga" id="tetangga" style="display:none"></div>
       </div>
 
@@ -100,7 +162,9 @@
     // Batas wilayah per RW: { "1": { label: "01", titik: [[lat, lng], ...] | null }, ... }
     const data = @json($rw->mapWithKeys(fn ($i) => [$i['nomor'] => ['label' => $i['label'], 'titik' => $i['batas']]]));
     const warna = ['#1d4ed8', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#475569'];
-    const pusat = [-6.9024, 107.5744]; // sekitar Kelurahan Sukaraja, Cicendo
+    // Kantor kelurahan dan puskesmas, diatur di config/kelurahan.php
+    const lokasi = @json($lokasiPenting);
+    const pusat = [-6.8934, 107.5640]; // sekitar Kelurahan Sukaraja, Cicendo
     const warnaRw = (n) => warna[(n - 1) % warna.length];
     const label = (n) => 'RW ' + data[n].label;
 
@@ -108,7 +172,7 @@
     const bergaris = Object.keys(data).map(Number).filter((n) => data[n].titik && data[n].titik.length >= 3);
     const belumDigambar = Object.keys(data).length - bergaris.length;
 
-    const peta = L.map(wadah, { scrollWheelZoom: false }).setView(pusat, 15);
+    const peta = L.map(wadah, { scrollWheelZoom: true }).setView(pusat, 15);
     const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(peta);
     const satelit = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
     L.control.layers({ 'Peta': osm, 'Satelit': satelit }, null, { position: 'topright' }).addTo(peta);
@@ -127,6 +191,155 @@
     });
 
     const semuaGrup = L.featureGroup(Object.values(lapisan));
+
+    // ---- Penanda kantor kelurahan & puskesmas (selalu tampil) ----
+    const ikon = {
+      // Lambang Kota Bandung untuk kantor kelurahan
+      kelurahan: '<img src="' + @json(asset('images/favicon.png')) + '" alt="">',
+      // Gedung layanan kesehatan dengan tanda plus
+      puskesmas: '<svg viewBox="0 0 32 32" aria-hidden="true">'
+        + '<path d="M3 14L16 4l13 10z" fill="#047857"/>'
+        + '<rect x="6" y="13" width="20" height="15" rx="1.5" fill="#10b981"/>'
+        + '<path d="M13.8 15.5h4.4v3.3h3.3v4.4h-3.3v3.3h-4.4v-3.3h-3.3v-4.4h3.3z" fill="#fff"/>'
+        + '<path d="M3 28h26" stroke="#047857" stroke-width="2" stroke-linecap="round"/>'
+        + '</svg>',
+    };
+    const namaPendek = { kelurahan: 'Kantor Kelurahan', puskesmas: 'Puskesmas' };
+    const boxLokasi = document.getElementById('lokasiBar');
+
+    lokasi.forEach((t) => {
+      const posisi = [t.lat, t.lng];
+      const penanda = L.marker(posisi, {
+        title: t.nama,
+        alt: t.nama,
+        zIndexOffset: 1000,
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="penanda pin-' + t.jenis + '" style="background:none">'
+            + '<div class="penanda-bulat">' + ikon[t.jenis] + '</div></div>'
+            + '<span class="penanda-nama pin-' + t.jenis + '">' + namaPendek[t.jenis] + '</span>',
+          iconSize: [48, 56],
+          iconAnchor: [24, 56],
+          popupAnchor: [0, -54],
+        }),
+      }).addTo(peta);
+
+      penanda.on('click', () => bukaTempat(t));
+
+      const tombol = document.createElement('button');
+      tombol.type = 'button';
+      tombol.className = 'chip';
+      const titik = document.createElement('i');
+      titik.className = 'titik pin-' + t.jenis;
+      tombol.append(titik, t.nama);
+      tombol.addEventListener('click', () => bukaTempat(t));
+      boxLokasi.appendChild(tombol);
+    });
+
+    // ---- Panel detail tempat (mirip Google Maps) ----
+    const panelTempat = document.getElementById('infoTempat');
+    const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    L.DomEvent.disableScrollPropagation(panelTempat);
+
+    function buat(tag, kelas, teks) {
+      const el = document.createElement(tag);
+      if (kelas) el.className = kelas;
+      if (teks) el.textContent = teks;
+      return el;
+    }
+
+    // Hari dan jam sekarang menurut waktu Bandung (WIB), bukan waktu perangkat
+    function sekarangWib() {
+      const d = new Date(Date.now() + 7 * 3600 * 1000);
+      const dua = (n) => String(n).padStart(2, '0');
+      return { hari: d.getUTCDay(), jam: dua(d.getUTCHours()) + ':' + dua(d.getUTCMinutes()) };
+    }
+
+    function tutupTempat() {
+      panelTempat.hidden = true;
+    }
+
+    function tautan(teks, href, kelas) {
+      const a = buat('a', kelas, teks);
+      a.href = href;
+      if (href.startsWith('http')) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+      return a;
+    }
+
+    function baris(judul, teks) {
+      const el = buat('div', 'info-baris');
+      el.append(buat('small', '', judul), buat('div', '', teks));
+      return el;
+    }
+
+    function isiPanel(t) {
+      panelTempat.innerHTML = '';
+      panelTempat.className = 'info-tempat pin-' + t.jenis;
+      panelTempat.style.background = '#fff';
+
+      const kepala = buat('div', 'info-kepala');
+      if (t.foto) kepala.style.backgroundImage = 'url("' + t.foto + '")';
+
+      const tutup = buat('button', 'info-tutup', '×');
+      tutup.type = 'button';
+      tutup.setAttribute('aria-label', 'Tutup detail');
+      tutup.addEventListener('click', tutupTempat);
+
+      const isi = buat('div', 'info-isi');
+      const kini = sekarangWib();
+      const hariIni = t.jam[kini.hari];
+      const buka = hariIni && kini.jam >= hariIni[0] && kini.jam < hariIni[1];
+      const status = buat('div', 'info-status ' + (buka ? 'buka' : 'tutup'),
+        buka ? 'Buka · tutup pukul ' + hariIni[1] : 'Tutup sekarang');
+
+      const tujuan = encodeURIComponent(t.nama + ', ' + t.alamat);
+      const id = encodeURIComponent(t.place_id || '');
+      const aksi = buat('div', 'info-aksi');
+      aksi.append(
+        tautan('Rute', 'https://www.google.com/maps/dir/?api=1&destination=' + tujuan + '&destination_place_id=' + id, 'utama'),
+        tautan('Buka di Google Maps', 'https://www.google.com/maps/search/?api=1&query=' + tujuan + '&query_place_id=' + id),
+      );
+      if (t.whatsapp) aksi.append(tautan('WhatsApp', t.whatsapp));
+      else if (t.telepon) aksi.append(tautan('Telepon', 'tel:' + t.telepon.replace(/[^0-9+]/g, '')));
+
+      const salin = buat('button', '', 'Salin alamat');
+      salin.type = 'button';
+      salin.addEventListener('click', () => {
+        const gagal = () => { salin.textContent = 'Gagal menyalin'; };
+        if (!navigator.clipboard) return gagal();
+        navigator.clipboard.writeText(t.alamat).then(() => { salin.textContent = 'Tersalin'; }, gagal);
+      });
+      aksi.append(salin);
+
+      const jam = buat('div', 'info-baris');
+      jam.append(buat('small', '', 'Jam layanan'));
+      [1, 2, 3, 4, 5, 6, 0].forEach((h) => {
+        const r = buat('div', 'info-jam' + (h === kini.hari ? ' ini' : ''));
+        r.append(buat('span', '', namaHari[h]), buat('span', '', t.jam[h] ? t.jam[h][0] + ' – ' + t.jam[h][1] : 'Tutup'));
+        jam.append(r);
+      });
+
+      isi.append(buat('h3', '', t.nama), status, aksi, baris('Alamat', t.alamat));
+      if (t.telepon) isi.append(baris(t.whatsapp ? 'WhatsApp' : 'Telepon', t.telepon));
+      isi.append(jam);
+      panelTempat.append(kepala, tutup, isi);
+      panelTempat.scrollTop = 0;
+    }
+
+    function bukaTempat(t) {
+      isiPanel(t);
+      panelTempat.hidden = false;
+
+      // Geser pusat peta supaya penanda tidak tertutup panel
+      const zoom = 18;
+      const titik = peta.project([t.lat, t.lng], zoom);
+      const hp = window.matchMedia('(max-width:720px)').matches;
+      const geser = hp ? L.point(0, panelTempat.offsetHeight / 2) : L.point(-(panelTempat.offsetWidth + 58) / 2, 0);
+      peta.flyTo(peta.unproject(titik.add(geser), zoom), zoom, { duration: 1 });
+    }
 
     // ---- Deteksi RW yang berbatasan (jarak antar garis <= toleransi meter) ----
     const TOLERANSI = 20;
@@ -237,14 +450,20 @@
         panel.style.display = 'none';
       }
 
+      tutupTempat();
+
       if (bergaris.length) {
-        const batas = semuaGrup.getBounds().pad(0.08);
+        // Batas tampilan mencakup semua RW dan kedua penanda
+        const batas = semuaGrup.getBounds();
+        lokasi.forEach((t) => batas.extend([t.lat, t.lng]));
+        batas.extend(batas.pad(0.08));
         if (animasi) peta.flyToBounds(batas, { duration: 0.8 }); else peta.fitBounds(batas);
         info.textContent = 'Menampilkan ' + bergaris.length + ' RW di wilayah Sukaraja'
           + (belumDigambar ? ' (' + belumDigambar + ' RW belum digambar batasnya)' : '')
           + '. Klik salah satu wilayah di peta atau pilih RW di daftar untuk melihat letaknya.';
       } else {
-        peta.setView(pusat, 15);
+        if (lokasi.length) peta.fitBounds(lokasi.map((t) => [t.lat, t.lng]), { padding: [60, 60] });
+        else peta.setView(pusat, 15);
         info.textContent = 'Garis batas wilayah RW belum digambar oleh admin.';
       }
     }
@@ -258,6 +477,7 @@
         return;
       }
 
+      tutupTempat();
       terpilih = n;
       gambarUlang();
       tandaiKartu(n);
